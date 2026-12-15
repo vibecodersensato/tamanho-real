@@ -18,6 +18,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 - Atualizados a altura real (`46,4 cm`), a descrição, a fonte e o contorno vetorial do Apple II para representar o conjunto completo empilhado (gabinete/teclado, drives Disk II e Monitor II), alinhado às fotos do objeto.
 - Atualizados a altura real (`1,24 m`), a descrição, a fonte e o contorno vetorial do Xerox Alto para representar a estação completa empilhada (gabinete de piso sobre rodízios + monitor CRT em modo retrato).
+- Atualizados a altura real (`1,52 m`), a descrição, a fonte, a foto selecionada e o contorno vetorial do IBM System/360 Modelo 30 para representar a unidade central completa (IBM 2030) com painel de controle e mesa de operação.
 
 ## [1.1.1] - 2026-12-15
 
