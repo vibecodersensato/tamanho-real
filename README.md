@@ -14,16 +14,16 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 ## Funcionalidades
 
-- **Partida completa de 10 rodadas:** sorteia 10 pares proporcionais (razão máxima de 10x, sem cronômetro e sem repetições excessivas) e exibe os dois objetos lado a lado sobre a mesma linha de chão.
-- **Fita métrica deslizante com som tátil (0,1× a 10×):** ajuste a altura estimada arrastando a fita métrica horizontal sob o ponteiro central fixo (por toque, mouse ou rodinha), usando os botões `−` e `+` ou pelas setas do teclado (com `Shift` para passos maiores), com cliques táteis sutis e botão de som ligado/desligado no cabeçalho.
-- **Revelação animada no próprio palco:** ao confirmar o palpite, os objetos redimensionam gradualmente (*ease-in-out*) com efeito sonoro agradável diretamente na tela da rodada, substituindo a fita métrica pelos indicadores de palpite, altura real, diferença, pontos da rodada (limitados a `100,0`) e o botão para avançar.
-- **Ficha técnica clicável nos objetos:** clique em qualquer objeto no palco para consultar sua ficha histórica (com fonte verificada e foto real opcional). Durante a estimativa, altura, fonte e foto real do objeto da direita permanecem ocultas para não revelar a resposta.
+- **Partida completa de 10 rodadas com escolha de pacotes:** sorteia 10 pares proporcionais (razão máxima de 10×, sem cronômetro) entre os pacotes escolhidos pelo jogador (um, vários ou **Todos os pacotes** por padrão), com botão para reiniciar a partida a qualquer momento e pílula do ano de lançamento nos dois objetos.
+- **Coleção com 40 objetos em 2 pacotes:** *Clássicos da Tecnologia* (20 objetos) e *Evolução da Tecnologia* (20 objetos, de `4,2 cm` a `2,59 m`, de 1944 a 2020), organizados em pastas autocontidas (`detalhes.md`, `contorno.svg` e `imagens/`) com validação automática no carregamento.
+- **Fita métrica deslizante com som tátil (0,1× a 10×):** ajuste a altura estimada arrastando a fita métrica horizontal sob o ponteiro central fixo (com largura total no celular, inércia suave, ganho adaptativo e vibração sutil), usando os botões `−`/`+` ou as setas do teclado, com cliques táteis e botão de som no cabeçalho.
+- **Revelação animada no próprio palco com impacto no placar:** ao confirmar o palpite, os objetos redimensionam gradualmente (*ease-in-out*) com gabarito verde e som positivo (0% a 20%) ou gabarito vermelho e som negativo (> 20%), exibindo a porcentagem de diferença no centro do segundo objeto e fazendo os pontos voarem em arco até o placar em destaque no canto superior direito.
+- **Ficha técnica clicável com carrossel cíclico de fotos:** clique em qualquer objeto no palco para consultar sua ficha histórica e arraste as fotos para os lados em uma galeria deslizante cíclica. Durante a estimativa, altura, fonte e fotos do objeto da direita permanecem ocultas.
 - **Estado local preservado:** o andamento da partida atual, a posição da fita métrica, o som e o tema escolhido ficam salvos localmente no navegador, permitindo recarregar a página sem perder o progresso.
 - **Resultado final e nova partida:** soma as 10 rodadas (`0,0` a `1000,0`; quanto menor, melhor), exibe o resumo de cada rodada e permite começar uma nova partida imediatamente.
 - **Ranking local (Top 10):** guarda no próprio aparelho as 10 menores pontuações com apelido (1 a 10 letras), data e desempate cronológico, acessível no fim da partida e a qualquer momento pelo cabeçalho, com aviso claro de armazenamento local.
-- **Instruções na primeira visita:** exibe automaticamente um guia curto de como jogar na primeira visita e permite reabri-lo pelo botão "Como jogar" no cabeçalho.
+- **Instruções na primeira visita:** exibe automaticamente um guia curto de como jogar na primeira visita e permite reabri-lo pelo ícone de ajuda no cabeçalho.
 - **Tema Automático, Claro e Escuro:** acompanha automaticamente a configuração claro/escuro do sistema operacional por padrão, com alternância manual persistida no cabeçalho e alto contraste de celulares a telas grandes.
-- **Coleção extensível por pacotes:** organização em pastas autocontidas por objeto (`detalhes.md`, `contorno.svg` e `imagens/`) com validação automática no carregamento.
 
 ## Tecnologias
 
@@ -61,7 +61,7 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 ## Versão atual
 
-1.1.1. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
+2.0.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
 ## Este projeto foi criado com Urdume
 
