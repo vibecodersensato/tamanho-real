@@ -748,4 +748,221 @@ input {
   .etiqueta-objeto {
     padding: var(--espaco-sm);
   }
+
+  .btn-cabecalho-texto {
+    display: none;
+  }
+}
+
+/* Botões extras do cabeçalho */
+.btn-cabecalho {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--espaco-sm);
+  border-radius: var(--raio-md);
+  border: 1px solid var(--cor-border);
+  background-color: var(--cor-surface-card);
+  color: var(--cor-on-surface);
+  font-size: var(--texto-label-md);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-xs);
+  cursor: pointer;
+  transition: background-color var(--transicao-estado);
+}
+
+.btn-cabecalho:hover {
+  background-color: var(--cor-surface-subtle);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Formulário de apelido e Ranking */
+.bloco-apelido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+}
+
+.apelido-titulo {
+  margin: 0;
+  font-size: var(--texto-headline-md);
+}
+
+.apelido-subtitulo {
+  margin: 0;
+  font-size: var(--texto-body-md);
+}
+
+.form-apelido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-xs);
+}
+
+.form-apelido-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-sm);
+}
+
+.campo-texto {
+  flex: 1 1 200px;
+  min-height: 48px;
+  padding: 0 var(--espaco-md);
+  border-radius: var(--raio-md);
+  border: 1px solid var(--cor-border);
+  background-color: var(--cor-surface-card);
+  color: var(--cor-on-surface);
+  font-size: var(--texto-body-lg);
+}
+
+.texto-erro {
+  margin: 0;
+  font-size: var(--texto-body-md);
+  font-weight: 600;
+  color: var(--cor-error);
+}
+
+.texto-suave {
+  margin: 0;
+  color: var(--cor-on-surface-muted);
+}
+
+.ranking-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--espaco-md);
+}
+
+.ranking-cabecalho .lista-rodadas-titulo {
+  margin: 0;
+}
+
+.aviso-local {
+  margin: 0;
+  font-size: var(--texto-body-md);
+  color: var(--cor-on-surface-muted);
+}
+
+.lista-ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-xs);
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 36px 1fr auto auto;
+  align-items: center;
+  gap: var(--espaco-sm);
+  padding: var(--espaco-sm) var(--espaco-md);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-surface-subtle);
+  border: 1px solid var(--cor-border);
+}
+
+.ranking-item-destaque {
+  background-color: var(--cor-primary-tint);
+  color: var(--cor-on-primary-tint);
+  border-color: var(--cor-primary);
+}
+
+.ranking-pos {
+  font-family: var(--fonte-mono);
+  font-weight: 700;
+  font-size: var(--texto-mono-md);
+}
+
+.ranking-apelido {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking-data {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-mono-sm);
+  color: var(--cor-on-surface-muted);
+}
+
+.ranking-item-destaque .ranking-data {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.ranking-pontos {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-mono-md);
+  font-weight: 700;
+  color: var(--cor-primary);
+  white-space: nowrap;
+}
+
+/* Diálogos modais */
+.dialogo {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: var(--espaco-lg);
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--cor-border);
+  background-color: var(--cor-surface-card);
+  color: var(--cor-on-surface);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.dialogo::backdrop {
+  background-color: rgba(15, 20, 18, 0.55);
+}
+
+.dialogo-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-sm);
+  margin-bottom: var(--espaco-md);
+}
+
+.dialogo-titulo {
+  margin: 0;
+  font-size: var(--texto-headline-md);
+}
+
+.dialogo-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+}
+
+.dialogo-corpo p {
+  margin: 0;
+}
+
+.lista-instrucoes {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+}
+
+.dialogo-rodape {
+  margin-top: var(--espaco-lg);
 }
