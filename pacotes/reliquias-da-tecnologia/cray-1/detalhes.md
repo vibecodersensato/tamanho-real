@@ -8,5 +8,5 @@
 - fonte: Cray Research e Computer History Museum (77 in / 195,6 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.png, imagens/03.png
-- credito_imagem: Wikimedia Commons (Science Museum — CC)
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.png
+- credito_imagem: myconfinedspace.com / newcomputermuseum.org / media.datacenterdynamics.com

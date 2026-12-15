@@ -9,4 +9,4 @@
 - svg: contorno.svg
 - imagem: imagens/01.jpg
 - imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (Signed Pong Cabinet — CC)
+- credito_imagem: computerhistory.org / 4.bp.blogspot.com / bmigaming.com

@@ -7,6 +7,6 @@
 - contexto: Tornou-se o console mais vendido da história, combinando jogos em 3D com reprodução de filmes em DVD em milhões de salas de estar.
 - fonte: Sony Computer Entertainment (301 mm / 30,1 cm na posição vertical)
 - svg: contorno.svg
-- imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.png, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA 3.0 / Public domain)
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.webp, imagens/03.jpg
+- credito_imagem: down-my.img.susercontent.com / http2.mlstatic.com / i.etsystatic.com

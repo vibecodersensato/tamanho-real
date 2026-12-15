@@ -7,6 +7,6 @@
 - contexto: Inaugurou a computação espacial controlada por rastreamento ocular e gestos das mãos sem necessidade de controles físicos.
 - fonte: EveryMac / medições físicas oficiais do visor (89 mm / 8,9 cm de altura)
 - svg: contorno.svg
-- imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA 4.0)
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: Wikipedia / apple.com

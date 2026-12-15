@@ -8,5 +8,5 @@
 - fonte: Apple — Especificações técnicas oficiais (50 mm / 5,0 cm de altura)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.png
-- credito_imagem: Wikimedia Commons (CC BY 4.0 / CC BY 3.0)
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: noypigeeks.com / static.swappa.com / static1.xdaimages.com

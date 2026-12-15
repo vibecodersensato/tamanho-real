@@ -7,6 +7,6 @@
 - contexto: A linha PDP-11 foi o berço do desenvolvimento inicial do sistema Unix e da linguagem C nos laboratórios Bell, influenciando gerações de arquiteturas modernas.
 - fonte: DEC PDP-11/70 Processor Handbook (gabinete padrão de 72 in / 182,9 cm)
 - svg: contorno.svg
-- imagem: imagens/02.jpg
-- imagens: imagens/02.jpg, imagens/01.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (PDP-11/70 — CC)
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: Wikipedia / saccade.com / gunkies.org

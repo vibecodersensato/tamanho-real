@@ -8,5 +8,5 @@
 - fonte: Nintendo Game Boy Instruction Booklet (148 mm / 14,8 cm)
 - svg: contorno.svg
 - imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (Domínio Público / CC)
+- imagens: imagens/01.png, imagens/02.jpg, imagens/03.webp
+- credito_imagem: Wikipedia / shopgoodwillimages.azureedge.net / img.ricardostatic.ch

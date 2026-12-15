@@ -7,6 +7,6 @@
 - contexto: Inaugurou a ideia de arquitetura compatível entre modelos de portes diferentes e popularizou o byte de 8 bits na indústria.
 - fonte: IBM System/360 Model 30 Physical Planning Manual (60 in / 1,52 m — unidade IBM 2030)
 - svg: contorno.svg
-- imagem: imagens/03.jpg
-- imagens: imagens/03.jpg, imagens/01.jpg, imagens/02.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA)
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: Wikipedia / static.righto.com / cdn.arstechnica.net

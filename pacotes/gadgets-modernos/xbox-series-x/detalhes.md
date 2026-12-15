@@ -7,6 +7,6 @@
 - contexto: Adotou o desenho em torre compacta para criar uma chaminé interna de ar frio, equilibrando alto desempenho gráfico e baixo ruído.
 - fonte: Microsoft Hardware Specifications (301 mm / 30,1 cm na vertical)
 - svg: contorno.svg
-- imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.png, imagens/03.png
-- credito_imagem: Wikimedia Commons (Public domain)
+- imagem: imagens/01.webp
+- imagens: imagens/01.webp, imagens/02.png, imagens/03.webp
+- credito_imagem: media.hifi.lu / pricerunner.com / cdn.consolevariations.com

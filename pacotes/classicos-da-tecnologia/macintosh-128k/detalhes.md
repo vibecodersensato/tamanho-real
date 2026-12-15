@@ -9,4 +9,4 @@
 - svg: contorno.svg
 - imagem: imagens/01.jpg
 - imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (All About Apple — CC BY-SA)
+- credito_imagem: cms-artifacts.artlist.io / designindex.it

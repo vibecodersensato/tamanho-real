@@ -7,6 +7,6 @@
 - contexto: Quebrou o padrão de gabinetes bege dos anos 1990, apostou na porta USB como conexão principal e ajudou a popularizar o acesso doméstico rápido à internet.
 - fonte: Apple iMac G3 Technical Specifications (15 in / 38,1 cm)
 - svg: contorno.svg
-- imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA)
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: mattjfuller.com / image.invaluable.com / d2skn5554g4boz.cloudfront.net

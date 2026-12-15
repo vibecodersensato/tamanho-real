@@ -8,5 +8,5 @@
 - fonte: Flipper Devices — Especificações oficiais (100 × 40 × 25 mm — 4,0 cm de altura)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.png, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA 4.0 / CC0)
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: Wikipedia / m.media-amazon.com / cdn.arstechnica.net

@@ -7,6 +7,6 @@
 - contexto: Sua arquitetura aberta com componentes padronizados permitiu o surgimento de clones compatíveis e definiu o padrão de computador pessoal nas décadas seguintes.
 - fonte: IBM 5150 Technical Reference (gabinete 14,0 cm + monitor IBM 5151 30,5 cm)
 - svg: contorno.svg
-- imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA)
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
+- credito_imagem: pcgalore.com / res.cloudinary.com / i.redd.it

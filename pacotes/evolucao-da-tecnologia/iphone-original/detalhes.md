@@ -8,5 +8,5 @@
 - fonte: Apple iPhone (Original) Technical Specifications (115 mm / 11,5 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.jpg
-- credito_imagem: Wikimedia Commons (CC BY-SA)
+- imagens: imagens/01.jpg, imagens/02.webp, imagens/03.webp
+- credito_imagem: renderhub.com / risemalaysia.com.my / assets.newatlas.com

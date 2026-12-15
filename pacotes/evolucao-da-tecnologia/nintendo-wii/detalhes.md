@@ -7,6 +7,6 @@
 - contexto: Popularizou controles sensíveis a movimento e levou os videogames para famílias e públicos que antes não costumavam jogar.
 - fonte: Nintendo (157 mm / 15,7 cm de altura na posição vertical)
 - svg: contorno.svg
-- imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (CC BY 3.0 / Public domain)
+- imagem: imagens/01.png
+- imagens: imagens/01.png, imagens/02.webp, imagens/03.jpg
+- credito_imagem: Wikipedia / static1.squarespace.com / i.etsystatic.com

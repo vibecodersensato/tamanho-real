@@ -8,5 +8,5 @@
 - fonte: Nintendo Hardware Specifications (102 mm / 10,2 cm em modo portátil)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
-- credito_imagem: Wikimedia Commons (Public domain)
+- imagens: imagens/01.jpg, imagens/02.webp, imagens/03.jpg
+- credito_imagem: m.media-amazon.com / acdn-us.mitiendanube.com / i5.walmartimages.com

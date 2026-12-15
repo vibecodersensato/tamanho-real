@@ -8,5 +8,5 @@
 - fonte: Valve — Especificações técnicas oficiais (117 mm / 11,7 cm de altura)
 - svg: contorno.svg
 - imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.jpg, imagens/03.png
-- credito_imagem: Wikimedia Commons (CC BY-SA 4.0)
+- imagens: imagens/01.png, imagens/02.webp, imagens/03.webp
+- credito_imagem: Wikipedia / xivri.com
