@@ -6,6 +6,8 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ### Adicionado
 
+- Ranking local das 10 menores pontuações salvo no aparelho, com validação de apelido (1 a 10 letras), desempate cronológico, destaque da nova posição no fim de partida e consulta a qualquer momento pelo cabeçalho.
+- Diálogo de instruções "Como jogar" exibido automaticamente na primeira visita e acessível a qualquer momento pelo cabeçalho.
 - Partida jogável completa de 10 rodadas com sorteio proporcional (até 10×), exibição lado a lado na mesma linha de chão e formatação automática em centímetros e metros.
 - Régua logarítmica acessível (0,1× a 10×) operável por arraste, botões `−`/`+` e teclado, com altura estimada em tempo real e aviso nos limites.
 - Tela de revelação comparando a silhueta do palpite com o gabarito verde na altura real, diferença percentual, pontuação da rodada (teto de 100,0 pontos) e ficha histórica com fonte e foto real opcional.
