@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="./css/estilos.css" />
   </head>
   <body>
-    <header class="cabecalho">
+    <header id="cabecalho" class="cabecalho">
       <div class="cabecalho-marca">
         <img
           src="./assets/logo.png"
@@ -19,7 +19,7 @@
           width="44"
           height="44"
         />
-        <div>
+        <div class="cabecalho-marca-texto">
           <h1 class="cabecalho-titulo">Tamanho Real</h1>
           <p id="cabecalho-subtitulo" class="cabecalho-subtitulo">
             Compare a altura de máquinas da história da tecnologia
@@ -27,18 +27,7 @@
         </div>
       </div>
 
-      <div class="cabecalho-acoes">
-        <div
-          id="placar-rodada-pill"
-          class="placar-pill placar-rodada-pill"
-          aria-live="polite"
-          title="Rodada atual"
-          hidden
-        >
-          <span class="placar-rodada-icone" data-icone="rodada" aria-hidden="true"></span>
-          <span id="indicador-rodada" class="placar-rodada">1/10</span>
-        </div>
-
+      <nav class="cabecalho-utilitarios" aria-label="Controles do jogo">
         <button
           type="button"
           id="btn-reiniciar"
@@ -86,6 +75,19 @@
           aria-label="Alternar entre tema claro e escuro"
           title="Alternar tema claro/escuro"
         ></button>
+      </nav>
+
+      <div id="cabecalho-placar" class="cabecalho-placar" hidden>
+        <div
+          id="placar-rodada-pill"
+          class="placar-pill placar-rodada-pill"
+          aria-live="polite"
+          title="Rodada atual"
+          hidden
+        >
+          <span class="placar-rodada-icone" data-icone="rodada" aria-hidden="true"></span>
+          <span id="indicador-rodada" class="placar-rodada">1/10</span>
+        </div>
 
         <div
           id="placar-pontos-caixa"

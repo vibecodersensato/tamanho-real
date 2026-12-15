@@ -39,7 +39,6 @@ input {
   margin: 0 auto;
   padding: var(--espaco-md) var(--espaco-md) var(--espaco-sm);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--espaco-md);
@@ -49,6 +48,12 @@ input {
   display: flex;
   align-items: center;
   gap: var(--espaco-sm);
+  min-width: 0;
+  margin-right: auto;
+}
+
+.cabecalho-marca-texto {
+  min-width: 0;
 }
 
 .cabecalho-logo {
@@ -65,19 +70,121 @@ input {
   font-size: var(--texto-headline-md);
   font-weight: 700;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .cabecalho-subtitulo {
   margin: 2px 0 0;
   font-size: var(--texto-body-md);
   color: var(--cor-on-surface-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.cabecalho-acoes {
+.cabecalho-utilitarios {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--espaco-xs);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cabecalho-placar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  padding-left: var(--espaco-md);
+  border-left: 1px solid var(--cor-border);
+  flex-shrink: 0;
+}
+
+@media (max-width: 879px) {
+  .cabecalho {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--espaco-sm);
+    column-gap: var(--espaco-sm);
+  }
+
+  .cabecalho-marca {
+    margin-right: 0;
+  }
+
+  .cabecalho-placar {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 0;
+    padding-top: var(--espaco-sm);
+    border-left: none;
+    border-top: 1px solid var(--cor-border);
+  }
+}
+
+@media (max-width: 639px) {
+  .cabecalho {
+    padding: 12px var(--espaco-md) var(--espaco-sm);
+  }
+
+  .cabecalho-logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .cabecalho-titulo {
+    font-size: 19px;
+  }
+
+  .cabecalho-subtitulo {
+    display: none;
+  }
+
+  .cabecalho:not(.cabecalho-em-rodada) .cabecalho-utilitarios .btn-icone {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .cabecalho.cabecalho-em-rodada .cabecalho-placar {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    padding-top: 0;
+    border-top: none;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .cabecalho.cabecalho-em-rodada .placar-pill {
+    min-height: 38px;
+    padding: 4px 10px;
+    font-size: var(--texto-mono-sm);
+  }
+
+  .cabecalho.cabecalho-em-rodada .placar-rodada {
+    font-size: var(--texto-mono-sm);
+  }
+
+  .cabecalho.cabecalho-em-rodada .placar-pontos-destaque {
+    min-height: 38px;
+    padding: 4px 12px;
+    font-size: var(--texto-mono-sm);
+  }
+
+  .cabecalho.cabecalho-em-rodada .cabecalho-utilitarios {
+    grid-column: 1 / -1;
+    grid-row: 2 / 3;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    padding-top: var(--espaco-sm);
+    border-top: 1px solid var(--cor-border);
+  }
+
+  .cabecalho.cabecalho-em-rodada .cabecalho-utilitarios .btn-icone {
+    width: 100%;
+    min-height: 42px;
+  }
 }
 
 .placar-pill {

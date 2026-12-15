@@ -89,6 +89,8 @@ const mediaTemaSistema =
     : null;
 
 const el = {
+  cabecalho: document.getElementById("cabecalho"),
+  cabecalhoPlacar: document.getElementById("cabecalho-placar"),
   subtitulo: document.getElementById("cabecalho-subtitulo"),
   placarRodadaPill: document.getElementById("placar-rodada-pill"),
   indicadorRodada: document.getElementById("indicador-rodada"),
@@ -219,9 +221,12 @@ function mostrarTela(nome) {
   el.telaRodada.hidden = nome !== "rodada";
   el.telaFim.hidden = nome !== "fim";
 
-  el.placarRodadaPill.hidden = nome !== "rodada";
-  el.placarPontosCaixa.hidden = nome !== "rodada";
-  el.btnReiniciar.hidden = nome !== "rodada";
+  const emRodada = nome === "rodada";
+  el.cabecalho.classList.toggle("cabecalho-em-rodada", emRodada);
+  el.cabecalhoPlacar.hidden = !emRodada;
+  el.placarRodadaPill.hidden = !emRodada;
+  el.placarPontosCaixa.hidden = !emRodada;
+  el.btnReiniciar.hidden = !emRodada;
 }
 
 function atualizarCabecalhoPlacar(valorPontos = estado.pontuacaoTotal) {
