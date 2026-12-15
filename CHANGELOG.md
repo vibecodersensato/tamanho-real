@@ -8,6 +8,10 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 - Botão "Reiniciar" no cabeçalho durante a partida (com diálogo de confirmação quando já há progresso) para descartar a partida em andamento e começar uma nova a partir da 1ª rodada.
 
+### Alterado
+
+- Atualizados a altura real (`46,4 cm`), a descrição, a fonte e o contorno vetorial do Apple II para representar o conjunto completo empilhado (gabinete/teclado, drives Disk II e Monitor II), alinhado às fotos do objeto.
+
 ## [1.1.1] - 2026-12-15
 
 ### Alterado
