@@ -1,19 +1,19 @@
 {
   "pacotes": [
     {
-      "id": "reliquias-da-tecnologia",
-      "titulo": "Relíquias da Tecnologia",
-      "pasta": "reliquias-da-tecnologia"
+      "id": "reliquias-historicas",
+      "titulo": "Relíquias Históricas",
+      "pasta": "reliquias-historicas"
     },
     {
-      "id": "classicos-da-tecnologia",
-      "titulo": "Clássicos da Tecnologia",
-      "pasta": "classicos-da-tecnologia"
+      "id": "classicos-de-uma-era",
+      "titulo": "Clássicos de uma Era",
+      "pasta": "classicos-de-uma-era"
     },
     {
-      "id": "evolucao-da-tecnologia",
-      "titulo": "Evolução da Tecnologia",
-      "pasta": "evolucao-da-tecnologia"
+      "id": "evolucao-tecnologica",
+      "titulo": "Evolução Tecnológica",
+      "pasta": "evolucao-tecnologica"
     },
     {
       "id": "gadgets-modernos",

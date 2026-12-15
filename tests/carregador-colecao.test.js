@@ -198,9 +198,9 @@ describe("carregador-colecao", () => {
     assert.deepEqual(
       resultado.pacotes.map((p) => p.id),
       [
-        "reliquias-da-tecnologia",
-        "classicos-da-tecnologia",
-        "evolucao-da-tecnologia",
+        "reliquias-historicas",
+        "classicos-de-uma-era",
+        "evolucao-tecnologica",
         "gadgets-modernos",
       ],
     );
