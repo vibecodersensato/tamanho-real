@@ -101,6 +101,10 @@ const el = {
   btnTema: document.getElementById("btn-tema"),
 
   telaCarregando: document.getElementById("tela-carregando"),
+  carregandoBarra: document.getElementById("carregando-barra"),
+  carregandoBarraPreenchimento: document.getElementById("carregando-barra-preenchimento"),
+  carregandoStatus: document.getElementById("carregando-status"),
+  carregandoPercentual: document.getElementById("carregando-percentual"),
   telaErro: document.getElementById("tela-erro"),
   mensagemErro: document.getElementById("mensagem-erro"),
   btnTentarNovamente: document.getElementById("btn-tentar-novamente"),
@@ -1542,9 +1546,29 @@ async function inicializar() {
   }
 }
 
+function atualizarProgressoCarregamento({ percentual = 0, mensagem = "" } = {}) {
+  const valor = Math.max(0, Math.min(100, Math.round(percentual)));
+  if (el.carregandoBarra) {
+    el.carregandoBarra.setAttribute("aria-valuenow", String(valor));
+  }
+  if (el.carregandoBarraPreenchimento) {
+    el.carregandoBarraPreenchimento.style.width = `${valor}%`;
+  }
+  if (el.carregandoPercentual) {
+    el.carregandoPercentual.textContent = `${valor}%`;
+  }
+  if (el.carregandoStatus && mensagem) {
+    el.carregandoStatus.textContent = mensagem;
+  }
+}
+
 async function carregarEIniciar() {
+  atualizarProgressoCarregamento({ percentual: 0, mensagem: "Preparando pacotes…" });
   mostrarTela("carregando");
-  const resultado = await carregarColecao({ baseUrl: "./pacotes" });
+  const resultado = await carregarColecao({
+    baseUrl: "./pacotes",
+    aoProgresso: atualizarProgressoCarregamento,
+  });
   if (!resultado.ok) {
     el.mensagemErro.textContent = resultado.erro;
     mostrarTela("erro");

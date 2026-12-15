@@ -174,14 +174,24 @@ describe("carregador-colecao", () => {
     };
 
     const logger = criarLoggerEspiao();
+    const eventosProgresso = [];
     const resultado = await carregarColecao({
       baseUrl: "./pacotes",
       fetchFn: fetchLocal,
       logger,
       verificarImagens: true,
+      aoProgresso: (evento) => eventosProgresso.push(evento),
     });
 
     assert.equal(resultado.ok, true, `Erro inesperado: ${resultado.erro}`);
+    assert.ok(eventosProgresso.length >= 4, "Deveria emitir eventos de progresso durante o carregamento");
+    assert.equal(eventosProgresso[eventosProgresso.length - 1].percentual, 100);
+    for (let i = 1; i < eventosProgresso.length; i += 1) {
+      assert.ok(
+        eventosProgresso[i].percentual >= eventosProgresso[i - 1].percentual,
+        "Progresso do carregamento deve ser monotônico crescente",
+      );
+    }
     assert.equal(resultado.descartados.length, 0, JSON.stringify(resultado.descartados));
     assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
     assert.ok(resultado.colecao.length >= 40, `Esperado >= 40 objetos, encontrados: ${resultado.colecao.length}`);
