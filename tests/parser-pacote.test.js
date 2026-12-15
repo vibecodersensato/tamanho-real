@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   gerarIdObjeto,
   parsearAlturaCm,
+  parsearDetalhesObjetoMarkdown,
   parsearPacoteMarkdown,
 } from "../js/colecao/parser-pacote.js";
 
@@ -90,5 +91,30 @@ describe("parser-pacote", () => {
     const semObjetos = parsearPacoteMarkdown("# Só título\nTexto solto", "sem-itens");
     assert.equal(semObjetos.itens.length, 0);
     assert.equal(semObjetos.erros.length, 1);
+  });
+
+  it("interpreta arquivo detalhes.md individual com contorno.svg padrão", () => {
+    const detalhes = `# Altair 8800
+
+- altura_cm: 17,8
+- ano: 1975
+- descricao: Kit de microcomputador programado por chaves.
+- contexto: Inspirou a primeira geração de clubes de informática.
+- fonte: MITS Altair 8800 Manual
+- imagem: imagens/01.jpg
+- credito_imagem: Wikimedia Commons
+`;
+
+    const { item, erro } = parsearDetalhesObjetoMarkdown(
+      detalhes,
+      "classicos",
+      "altair-8800",
+    );
+    assert.equal(erro, null);
+    assert.equal(item.id, "altair-8800");
+    assert.equal(item.nome, "Altair 8800");
+    assert.equal(item.alturaCm, 17.8);
+    assert.equal(item.svg, "contorno.svg");
+    assert.equal(item.imagem, "imagens/01.jpg");
   });
 });

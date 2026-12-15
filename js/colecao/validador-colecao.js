@@ -168,7 +168,8 @@ export async function validarColecao(entradasPacotes, opcoes = {}) {
         continue;
       }
 
-      const caminhoSvg = unirCaminhoRelativo(pacote.pastaSvg, svgBruto);
+      const baseSvg = item?.pastaObjeto || pacote.pastaSvg;
+      const caminhoSvg = unirCaminhoRelativo(baseSvg, svgBruto);
       if (!caminhoRelativoSeguro(caminhoSvg)) {
         descartados.push({
           pacoteId: pacote.id,
@@ -219,10 +220,8 @@ export async function validarColecao(entradasPacotes, opcoes = {}) {
             motivo: `Imagem opcional ignorada por caminho ou extensão inválida (${imagemBruta}).`,
           });
         } else {
-          const caminhoImagem = unirCaminhoRelativo(
-            pacote.pastaImagens,
-            imagemBruta,
-          );
+          const baseImagem = item?.pastaObjeto || pacote.pastaImagens;
+          const caminhoImagem = unirCaminhoRelativo(baseImagem, imagemBruta);
           if (!caminhoRelativoSeguro(caminhoImagem)) {
             avisos.push({
               pacoteId: pacote.id,
