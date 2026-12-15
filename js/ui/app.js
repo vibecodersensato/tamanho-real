@@ -1,8 +1,15 @@
 import { carregarColecao } from "../colecao/carregador-colecao.js";
 import {
   instrucoesJaVistas,
+  lerTemaPreferido,
+  limparPartidaEmAndamento,
   marcarInstrucoesVistas,
+  proximoTema,
+  resolverTemaEfetivo,
+  restaurarPartidaEmAndamento,
+  salvarPartidaEmAndamento,
   salvarSomAtivo,
+  salvarTemaPreferido,
   somEstaAtivo,
 } from "../armazenamento/preferencias.js";
 import {
@@ -51,7 +58,7 @@ import {
 const estado = {
   tela: "carregando",
   revelado: false,
-  tema: "claro",
+  temaPreferido: "auto",
   somAtivo: true,
   colecao: [],
   rodadas: [],
@@ -64,6 +71,10 @@ const estado = {
 };
 
 let fitaMetrica = null;
+const mediaTemaSistema =
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
 
 const el = {
   subtitulo: document.getElementById("cabecalho-subtitulo"),
@@ -168,17 +179,49 @@ function atualizarCabecalhoPlacar() {
   el.indicadorPontos.textContent = `${formatarPontos(estado.pontuacaoTotal)} pts`;
 }
 
-function aplicarTema(tema) {
-  estado.tema = tema;
-  if (tema === "escuro") {
+function aplicarTema(temaPreferido, { persistir = false } = {}) {
+  estado.temaPreferido = temaPreferido;
+  const efetivo = resolverTemaEfetivo(
+    temaPreferido,
+    Boolean(mediaTemaSistema?.matches),
+  );
+
+  if (efetivo === "escuro") {
     document.documentElement.setAttribute("data-tema", "escuro");
-    el.btnTema.innerHTML = obterIconeSvg("sol");
-    el.btnTema.setAttribute("aria-label", "Mudar para tema claro");
   } else {
     document.documentElement.removeAttribute("data-tema");
-    el.btnTema.innerHTML = obterIconeSvg("lua");
-    el.btnTema.setAttribute("aria-label", "Mudar para tema escuro");
   }
+
+  if (temaPreferido === "auto") {
+    el.btnTema.innerHTML = obterIconeSvg("temaAuto");
+    el.btnTema.setAttribute(
+      "aria-label",
+      `Tema automático (sistema ${efetivo}). Clique para tema claro`,
+    );
+    el.btnTema.title = `Tema: Automático (${efetivo}) — clique para Claro`;
+  } else if (temaPreferido === "claro") {
+    el.btnTema.innerHTML = obterIconeSvg("sol");
+    el.btnTema.setAttribute("aria-label", "Tema claro. Clique para tema escuro");
+    el.btnTema.title = "Tema: Claro — clique para Escuro";
+  } else {
+    el.btnTema.innerHTML = obterIconeSvg("lua");
+    el.btnTema.setAttribute(
+      "aria-label",
+      "Tema escuro. Clique para tema automático",
+    );
+    el.btnTema.title = "Tema: Escuro — clique para Automático";
+  }
+
+  if (persistir) {
+    salvarTemaPreferido(temaPreferido);
+  }
+}
+
+function persistirPartidaAtual() {
+  if (estado.tela !== "rodada" || estado.rodadas.length === 0) {
+    return;
+  }
+  salvarPartidaEmAndamento(estado);
 }
 
 function aplicarSom(ativo, { persistir = false } = {}) {
@@ -274,15 +317,21 @@ function atualizarVisualPalpite(noLimite = null, { tocarSom = false } = {}) {
     palpiteCm,
   );
   atualizarAvisoLimite(noLimite, rodada.referencia.alturaCm);
+  persistirPartidaAtual();
 }
 
-async function abrirRodadaAtual() {
+async function abrirRodadaAtual({
+  preservarPosicao = false,
+  abrirJaRevelado = false,
+} = {}) {
   cancelarAnimacaoRevelacao();
   const rodada = obterRodadaAtual();
   if (!rodada) return;
 
   estado.revelado = false;
-  estado.posicaoRegua = POSICAO_INICIAL;
+  if (!preservarPosicao) {
+    estado.posicaoRegua = POSICAO_INICIAL;
+  }
   el.subtitulo.textContent = "Arraste a fita métrica para estimar a altura real";
   atualizarCabecalhoPlacar();
 
@@ -317,10 +366,14 @@ async function abrirRodadaAtual() {
 
   mostrarTela("rodada");
 
+  const palpiteInicialCm = posicaoParaAlturaCm(
+    estado.posicaoRegua,
+    referencia.alturaCm,
+  );
   fitaMetrica?.resetar(
     referencia.alturaCm,
     estado.posicaoRegua,
-    formatarAltura(referencia.alturaCm),
+    formatarAltura(palpiteInicialCm),
   );
 
   await Promise.all([
@@ -341,7 +394,11 @@ async function abrirRodadaAtual() {
     ),
   ]);
 
-  atualizarVisualPalpite(null, { tocarSom: false });
+  if (abrirJaRevelado && rodada.palpiteCm !== null) {
+    revelarNaRodada(rodada, { animar: false });
+  } else {
+    atualizarVisualPalpite(null, { tocarSom: false });
+  }
 }
 
 async function confirmarPalpite() {
@@ -372,7 +429,10 @@ async function confirmarPalpite() {
   revelarNaRodada(rodada, { dimRefInicio, dimAlvoInicio });
 }
 
-function revelarNaRodada(rodada, { dimRefInicio = null, dimAlvoInicio = null } = {}) {
+function revelarNaRodada(
+  rodada,
+  { dimRefInicio = null, dimAlvoInicio = null, animar = true } = {},
+) {
   estado.revelado = true;
   el.subtitulo.textContent = "Compare seu palpite com o gabarito real";
   atualizarCabecalhoPlacar();
@@ -411,26 +471,37 @@ function revelarNaRodada(rodada, { dimRefInicio = null, dimAlvoInicio = null } =
   el.gabaritoReal.classList.remove("pulso-exato");
   el.gabaritoReal.hidden = false;
 
-  tocarAnimacaoRevelacao(rodada.acertouExato);
+  if (animar) {
+    tocarAnimacaoRevelacao(rodada.acertouExato);
+    animarEscalaRevelacao({
+      elRef: el.silhuetaRef,
+      elPalpite: el.silhuetaAlvo,
+      elGabarito: el.gabaritoReal,
+      alturaRefCm: referencia.alturaCm,
+      palpiteCm: rodada.palpiteCm,
+      realCm: alvo.alturaCm,
+      dimRefInicio,
+      dimAlvoInicio,
+      duracaoMs: 700,
+      aoConcluir: () => {
+        if (rodada.acertouExato) {
+          void el.gabaritoReal.offsetWidth;
+          el.gabaritoReal.classList.add("pulso-exato");
+        }
+      },
+    });
+  } else {
+    aplicarEscalaRevelacao(
+      el.silhuetaRef,
+      el.silhuetaAlvo,
+      el.gabaritoReal,
+      referencia.alturaCm,
+      rodada.palpiteCm,
+      alvo.alturaCm,
+    );
+  }
 
-  animarEscalaRevelacao({
-    elRef: el.silhuetaRef,
-    elPalpite: el.silhuetaAlvo,
-    elGabarito: el.gabaritoReal,
-    alturaRefCm: referencia.alturaCm,
-    palpiteCm: rodada.palpiteCm,
-    realCm: alvo.alturaCm,
-    dimRefInicio,
-    dimAlvoInicio,
-    duracaoMs: 700,
-    aoConcluir: () => {
-      if (rodada.acertouExato) {
-        void el.gabaritoReal.offsetWidth;
-        el.gabaritoReal.classList.add("pulso-exato");
-      }
-    },
-  });
-
+  persistirPartidaAtual();
   el.btnProxima.focus();
 }
 
@@ -558,6 +629,7 @@ function abrirFimDePartida() {
     el.listaResumoRodadas.appendChild(li);
   }
 
+  limparPartidaEmAndamento();
   mostrarTela("fim");
   if (podeEntrar) {
     el.inputApelido.focus();
@@ -601,8 +673,14 @@ async function inicializar() {
   preencherIconesEstaticos();
   el.btnDiminuir.innerHTML = obterIconeSvg("menos");
   el.btnAumentar.innerHTML = obterIconeSvg("mais");
-  aplicarTema("claro");
+  aplicarTema(lerTemaPreferido(), { persistir: false });
   aplicarSom(somEstaAtivo(), { persistir: false });
+
+  mediaTemaSistema?.addEventListener?.("change", () => {
+    if (estado.temaPreferido === "auto") {
+      aplicarTema("auto", { persistir: false });
+    }
+  });
 
   el.modalFichaFoto.addEventListener("error", () => {
     el.modalFichaFotoBloco.hidden = true;
@@ -617,7 +695,7 @@ async function inicializar() {
   });
 
   el.btnTema.addEventListener("click", () => {
-    aplicarTema(estado.tema === "claro" ? "escuro" : "claro");
+    aplicarTema(proximoTema(estado.temaPreferido), { persistir: true });
   });
 
   el.btnFichaRodadaRef.addEventListener("click", () => {
@@ -788,6 +866,18 @@ async function carregarEIniciar() {
     return;
   }
   estado.colecao = resultado.colecao;
+  const partidaSalva = restaurarPartidaEmAndamento(estado.colecao);
+  if (partidaSalva) {
+    estado.rodadas = partidaSalva.rodadas;
+    estado.indiceRodada = partidaSalva.indiceRodada;
+    estado.posicaoRegua = partidaSalva.posicaoRegua;
+    estado.pontuacaoTotal = partidaSalva.pontuacaoTotal;
+    await abrirRodadaAtual({
+      preservarPosicao: true,
+      abrirJaRevelado: partidaSalva.revelado,
+    });
+    return;
+  }
   await iniciarNovaPartida();
 }
 

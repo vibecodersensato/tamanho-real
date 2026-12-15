@@ -10,9 +10,17 @@ import {
   validarApelido,
 } from "../js/armazenamento/ranking.js";
 import {
+  CHAVE_PARTIDA,
   instrucoesJaVistas,
+  lerTemaPreferido,
+  limparPartidaEmAndamento,
   marcarInstrucoesVistas,
+  proximoTema,
+  resolverTemaEfetivo,
+  restaurarPartidaEmAndamento,
+  salvarPartidaEmAndamento,
   salvarSomAtivo,
+  salvarTemaPreferido,
   somEstaAtivo,
 } from "../js/armazenamento/preferencias.js";
 
@@ -25,6 +33,9 @@ function criarStorageMemoria(inicial = {}) {
     },
     setItem(k, v) {
       mapa.set(k, String(v));
+    },
+    removeItem(k) {
+      mapa.delete(k);
     },
   };
 }
@@ -169,5 +180,68 @@ describe("preferencias", () => {
     const logger = { warn() {} };
     assert.equal(somEstaAtivo(storageQuebrado, logger), true);
     assert.equal(salvarSomAtivo(false, storageQuebrado, logger).ok, false);
+  });
+
+  it("persiste preferência de tema com modo automático seguindo o sistema operacional", () => {
+    const storage = criarStorageMemoria();
+    assert.equal(lerTemaPreferido(storage), "auto");
+    assert.equal(resolverTemaEfetivo("auto", false), "claro");
+    assert.equal(resolverTemaEfetivo("auto", true), "escuro");
+    assert.equal(resolverTemaEfetivo("claro", true), "claro");
+    assert.equal(resolverTemaEfetivo("escuro", false), "escuro");
+
+    assert.equal(proximoTema("auto"), "claro");
+    assert.equal(proximoTema("claro"), "escuro");
+    assert.equal(proximoTema("escuro"), "auto");
+
+    assert.equal(salvarTemaPreferido("escuro", storage).ok, true);
+    assert.equal(lerTemaPreferido(storage), "escuro");
+  });
+
+  it("salva e restaura o andamento da partida atual e descarta estado inválido ou incompatível", () => {
+    const storage = criarStorageMemoria();
+    const colecao = [
+      { id: "eniac", nome: "ENIAC", alturaCm: 240 },
+      { id: "cray-1", nome: "Cray-1", alturaCm: 195 },
+    ];
+
+    const estadoSalvo = {
+      indiceRodada: 0,
+      revelado: true,
+      posicaoRegua: 0.42,
+      pontuacaoTotal: 15.2,
+      rodadas: [
+        {
+          referencia: colecao[0],
+          alvo: colecao[1],
+          palpiteCm: 224.6,
+          diferencaPercentual: 15.2,
+          pontuacao: 15.2,
+          acertouExato: false,
+          atingiuTeto: false,
+        },
+      ],
+    };
+
+    assert.equal(salvarPartidaEmAndamento(estadoSalvo, storage).ok, true);
+    const restaurada = restaurarPartidaEmAndamento(colecao, storage);
+    assert.ok(restaurada);
+    assert.equal(restaurada.indiceRodada, 0);
+    assert.equal(restaurada.revelado, true);
+    assert.equal(restaurada.posicaoRegua, 0.42);
+    assert.equal(restaurada.pontuacaoTotal, 15.2);
+    assert.equal(restaurada.rodadas[0].referencia.id, "eniac");
+    assert.equal(restaurada.rodadas[0].alvo.id, "cray-1");
+
+    // Se algum objeto salvo não existir mais na coleção, retorna null sem travar
+    assert.equal(restaurarPartidaEmAndamento([colecao[0]], storage), null);
+
+    // JSON corrompido não trava
+    storage.setItem(CHAVE_PARTIDA, "{quebrado");
+    assert.equal(restaurarPartidaEmAndamento(colecao, storage, { warn() {} }), null);
+
+    // Limpeza remove a chave
+    assert.equal(limparPartidaEmAndamento(storage).ok, true);
+    assert.equal(storage.getItem(CHAVE_PARTIDA), null);
   });
 });
