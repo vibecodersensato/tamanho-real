@@ -4,6 +4,18 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+### Adicionado
+
+- Fita métrica horizontal deslizante com ponteiro central fixo, cliques táteis sintetizados via Web Audio API e botão de som ligado/desligado no cabeçalho.
+- Consulta da ficha técnica ao clicar em qualquer objeto no palco (ocultando altura, fonte e foto real do segundo objeto enquanto a estimativa está em andamento).
+- Animação gradual *ease-in-out* com efeito sonoro agradável na revelação do resultado diretamente no palco da rodada (respeitando `prefers-reduced-motion`).
+- Modo de cor Automático (padrão inicial, acompanhando a preferência claro/escuro do sistema operacional em tempo real) com alternância persistida entre Automático, Claro e Escuro.
+- Persistência local do andamento da partida atual e das preferências ao recarregar a página.
+
+### Alterado
+
+- Revelação do resultado unificada na própria tela da rodada: a fita métrica é substituída pelos quatro indicadores (palpite, altura real, diferença e pontos) e pelo botão "Próxima rodada", sem abrir a ficha automaticamente.
+
 ### Corrigido
 
 - Corrigida a escala visual dos objetos no palco da rodada e na tela de revelação, considerando também a largura da coluna e as dimensões explícitas de cada contorno para que referência, palpite e gabarito mantenham sempre a proporção real.
