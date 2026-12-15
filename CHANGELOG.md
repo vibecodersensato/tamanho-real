@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
+## [Não lançado]
+
+### Corrigido
+
+- Corrigida a escala visual dos objetos no palco da rodada e na tela de revelação, considerando também a largura da coluna e as dimensões explícitas de cada contorno para que referência, palpite e gabarito mantenham sempre a proporção real.
+
 ## [1.0.0] - 2026-12-15
 
 ### Adicionado
