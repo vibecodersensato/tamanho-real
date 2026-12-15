@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" role="img" aria-label="Contorno do Ábaco Chinês (Suanpan)">
+  <path fill="currentColor" fill-rule="evenodd" d="M4 4h172v102H4V4zm12 12v22h148V16H16zm0 32v46h148V48H16z"/>
+  <path fill="currentColor" d="M32 16h4v78h-4zm28 0h4v78h-4zm28 0h4v78h-4zm28 0h4v78h-4zm28 0h4v78h-4z"/>
+  <path fill="currentColor" d="M26 20h16v8H26zm0 36h16v8H26zm0 12h16v8H26zm28-40h16v8H54zm0 30h16v8H54zm0 16h16v8H54zm28-54h16v8H82zm0 34h16v8H82zm0 14h16v8H82zm28-44h16v8h-16zm0 32h16v8h-16zm0 18h16v8h-16zm28-50h16v8h-16zm0 28h16v8h-16zm0 14h16v8h-16z"/>
+</svg>

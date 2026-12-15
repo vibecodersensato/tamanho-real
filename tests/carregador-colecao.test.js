@@ -153,7 +153,7 @@ describe("carregador-colecao", () => {
     assert.ok(logger.mensagens.length >= 1);
   });
 
-  it("valida integralmente toda a coleção em pastas autocontidas (58 objetos em 4 pacotes, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
+  it("valida integralmente toda a coleção em pastas autocontidas (71 objetos em 5 pacotes, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
     const fetchLocal = async (url, opcoes = {}) => {
       const relativo = url.replace(/^\.\//, "");
       const caminhoAbsoluto = join(DIR_APP, relativo);
@@ -194,10 +194,11 @@ describe("carregador-colecao", () => {
     }
     assert.equal(resultado.descartados.length, 0, JSON.stringify(resultado.descartados));
     assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
-    assert.ok(resultado.colecao.length >= 58, `Esperado >= 58 objetos, encontrados: ${resultado.colecao.length}`);
+    assert.ok(resultado.colecao.length >= 71, `Esperado >= 71 objetos, encontrados: ${resultado.colecao.length}`);
     assert.deepEqual(
       resultado.pacotes.map((p) => p.id),
       [
+        "antes-do-computador",
         "reliquias-historicas",
         "classicos-de-uma-era",
         "evolucao-tecnologica",

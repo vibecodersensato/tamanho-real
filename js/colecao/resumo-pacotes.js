@@ -1,18 +1,28 @@
-const REGEX_ANO_QUATRO_DIGITOS = /\b(\d{4})\b/;
+const REGEX_ANO_AC = /\b(\d{1,4})\s*a\.?\s*C\.?/i;
+const REGEX_ANO_DIGITOS = /\b(\d{3,4})\b/;
 
 export function extrairAnoNumerico(textoAno) {
-  if (typeof textoAno === "number" && Number.isInteger(textoAno) && textoAno >= 1000 && textoAno <= 9999) {
+  if (typeof textoAno === "number" && Number.isInteger(textoAno) && textoAno >= -5000 && textoAno <= 9999) {
     return textoAno;
   }
   if (typeof textoAno !== "string") {
     return null;
   }
-  const match = textoAno.match(REGEX_ANO_QUATRO_DIGITOS);
+  const matchAc = textoAno.match(REGEX_ANO_AC);
+  if (matchAc) {
+    const valor = Number.parseInt(matchAc[1], 10);
+    return Number.isFinite(valor) ? -Math.abs(valor) : null;
+  }
+  const match = textoAno.match(REGEX_ANO_DIGITOS);
   if (!match) {
     return null;
   }
   const valor = Number.parseInt(match[1], 10);
   return Number.isFinite(valor) ? valor : null;
+}
+
+function formatarAnoResumo(ano) {
+  return ano < 0 ? `${Math.abs(ano)} a.C.` : String(ano);
 }
 
 export function selecionarPreviasPacote(objetos, limite = 4) {
@@ -89,7 +99,10 @@ export function construirResumoPacotes(pacotes, colecao, opcoes = {}) {
     const anoMax = anos.length > 0 ? Math.max(...anos) : null;
     let faixaAnos = null;
     if (anoMin !== null && anoMax !== null) {
-      faixaAnos = anoMin === anoMax ? String(anoMin) : `${anoMin}–${anoMax}`;
+      faixaAnos =
+        anoMin === anoMax
+          ? formatarAnoResumo(anoMin)
+          : `${formatarAnoResumo(anoMin)}–${formatarAnoResumo(anoMax)}`;
     }
 
     return {

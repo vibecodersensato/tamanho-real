@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 154" role="img" aria-label="Contorno do Astrolábio Planisférico">
+  <path fill="currentColor" fill-rule="evenodd" d="M60 2a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm0 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/>
+  <path fill="currentColor" d="M46 24h28l6 14H40l6-14z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M60 36a58 58 0 1 0 0 116 58 58 0 0 0 0-116zm0 12a46 46 0 1 1 0 92 46 46 0 0 1 0-92z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M60 54a30 30 0 1 0 0 60 30 30 0 0 0 0-60zm0 8a22 22 0 1 1 0 44 22 22 0 0 1 0-44z"/>
+  <path fill="currentColor" d="M16 91h88v6H16zm41-43h6v92h-6z"/>
+</svg>

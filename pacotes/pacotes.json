@@ -1,6 +1,11 @@
 {
   "pacotes": [
     {
+      "id": "antes-do-computador",
+      "titulo": "Antes do Computador",
+      "pasta": "antes-do-computador"
+    },
+    {
       "id": "reliquias-historicas",
       "titulo": "Relíquias Históricas",
       "pasta": "reliquias-historicas"

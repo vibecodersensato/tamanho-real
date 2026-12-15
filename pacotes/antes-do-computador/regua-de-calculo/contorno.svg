@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" role="img" aria-label="Contorno da Régua de Cálculo">
+  <path fill="currentColor" fill-rule="evenodd" d="M2 8h216v28H2V8zm6 11v6h204v-6H8z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M92 2h36v40H92V2zm6 6v28h24V8H98z"/>
+  <path fill="currentColor" d="M109 8h2v28h-2z"/>
+</svg>

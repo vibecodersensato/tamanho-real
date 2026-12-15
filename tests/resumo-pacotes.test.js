@@ -6,9 +6,11 @@ import {
   selecionarPreviasPacote,
 } from "../js/colecao/resumo-pacotes.js";
 
-test("extrairAnoNumerico extrai anos simples, aproximados e rejeita entradas inválidas", () => {
+test("extrairAnoNumerico extrai anos simples, aproximados, a.C. e rejeita entradas inválidas", () => {
   assert.equal(extrairAnoNumerico("1945"), 1945);
   assert.equal(extrairAnoNumerico("c. 1973"), 1973);
+  assert.equal(extrairAnoNumerico("c. 200 a.C."), -200);
+  assert.equal(extrairAnoNumerico("c. 800"), 800);
   assert.equal(extrairAnoNumerico("Década de 1980 (1984)"), 1980);
   assert.equal(extrairAnoNumerico(2007), 2007);
   assert.equal(extrairAnoNumerico("Desconhecido"), null);
