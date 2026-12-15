@@ -1,6 +1,12 @@
-# TODO(projeto): nome do projeto
+# Tamanho Real
 
-TODO(projeto): descrição pública
+Um jogo gratuito para descobrir a escala real das máquinas que marcaram a história da tecnologia. Em partidas curtas, quem joga usa a altura conhecida de um objeto como referência para dar seu palpite sobre o seguinte, comparando o resultado com o gabarito em tamanho proporcional e conhecendo a ficha histórica de cada item.
+
+## Para quem é
+
+- **Curiosos por história da tecnologia:** para visualizar o tamanho real de máquinas históricas e atuais de forma leve, sem precisar decorar datas.
+- **Quem disputa o topo do ranking:** para testar a precisão dos palpites rodada a rodada e acompanhar as 10 melhores pontuações no próprio aparelho.
+- **Quem cuida da coleção de objetos:** para acrescentar novos pacotes de objetos e contornos sem precisar alterar as regras do jogo.
 
 ## Este projeto foi criado com Urdume
 
