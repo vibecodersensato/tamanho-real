@@ -89,8 +89,9 @@ const mediaTemaSistema =
 
 const el = {
   subtitulo: document.getElementById("cabecalho-subtitulo"),
-  placarCabecalho: document.getElementById("placar-cabecalho"),
+  placarRodadaPill: document.getElementById("placar-rodada-pill"),
   indicadorRodada: document.getElementById("indicador-rodada"),
+  placarPontosCaixa: document.getElementById("placar-pontos-caixa"),
   indicadorPontos: document.getElementById("indicador-pontos"),
   btnReiniciar: document.getElementById("btn-reiniciar"),
   btnComoJogar: document.getElementById("btn-como-jogar"),
@@ -123,6 +124,7 @@ const el = {
   btnFichaRodadaAlvo: document.getElementById("btn-ficha-rodada-alvo"),
   silhuetaAlvo: document.getElementById("silhueta-alvo"),
   gabaritoReal: document.getElementById("gabarito-real"),
+  badgeDiferencaPalco: document.getElementById("badge-diferenca-palco"),
   blocoRegua: document.getElementById("bloco-regua"),
   palpiteValor: document.getElementById("palpite-valor"),
   reguaMinLabel: document.getElementById("regua-min-label"),
@@ -209,14 +211,116 @@ function mostrarTela(nome) {
   el.telaRodada.hidden = nome !== "rodada";
   el.telaFim.hidden = nome !== "fim";
 
-  el.placarCabecalho.hidden = nome !== "rodada";
+  el.placarRodadaPill.hidden = nome !== "rodada";
+  el.placarPontosCaixa.hidden = nome !== "rodada";
   el.btnReiniciar.hidden = nome !== "rodada";
 }
 
-function atualizarCabecalhoPlacar() {
+function atualizarCabecalhoPlacar(valorPontos = estado.pontuacaoTotal) {
   const num = Math.min(estado.indiceRodada + 1, TOTAL_RODADAS);
-  el.indicadorRodada.textContent = `Rodada ${num} de ${TOTAL_RODADAS}`;
-  el.indicadorPontos.textContent = `${formatarPontos(estado.pontuacaoTotal)} pts`;
+  el.indicadorRodada.textContent = `${num}/${TOTAL_RODADAS}`;
+  el.indicadorPontos.textContent = `${formatarPontos(valorPontos)} pts`;
+}
+
+let animacaoContagemId = null;
+
+function animarContagemPlacar(de, para, duracaoMs = 340) {
+  if (animacaoContagemId !== null) {
+    cancelAnimationFrame(animacaoContagemId);
+    animacaoContagemId = null;
+  }
+
+  const movimentoReduzido =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (movimentoReduzido || Math.abs(para - de) < 0.05) {
+    atualizarCabecalhoPlacar(para);
+    return;
+  }
+
+  const inicio = performance.now();
+  function passo(agora) {
+    const t = Math.min(1, (agora - inicio) / duracaoMs);
+    const k = 1 - Math.pow(1 - t, 3);
+    const atual = de + (para - de) * k;
+    el.indicadorPontos.textContent = `${formatarPontos(atual)} pts`;
+    if (t < 1) {
+      animacaoContagemId = requestAnimationFrame(passo);
+    } else {
+      animacaoContagemId = null;
+      el.indicadorPontos.textContent = `${formatarPontos(para)} pts`;
+    }
+  }
+  animacaoContagemId = requestAnimationFrame(passo);
+}
+
+function animarVooPontuacao({
+  pontosRodada,
+  pontuacaoAnterior,
+  pontuacaoNova,
+  foraDaMargem,
+}) {
+  const movimentoReduzido =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (movimentoReduzido || !el.btnFichaRodadaAlvo || !el.placarPontosCaixa) {
+    atualizarCabecalhoPlacar(pontuacaoNova);
+    return;
+  }
+
+  const origem = el.btnFichaRodadaAlvo.getBoundingClientRect();
+  const destino = el.placarPontosCaixa.getBoundingClientRect();
+
+  if (!origem.width || !destino.width) {
+    atualizarCabecalhoPlacar(pontuacaoNova);
+    return;
+  }
+
+  const x0 = origem.left + origem.width / 2;
+  const y0 = origem.top + origem.height / 2;
+  const x2 = destino.left + destino.width / 2;
+  const y2 = destino.top + destino.height / 2;
+  // Ponto de controle elevado para um arco parabólico dinâmico
+  const x1 = (x0 + x2) / 2 - 40;
+  const y1 = Math.min(y0, y2) - 90;
+
+  const voador = document.createElement("span");
+  voador.className = `ponto-voador${foraDaMargem ? " ponto-voador-erro" : ""}`;
+  voador.textContent = `+${formatarPontos(pontosRodada)}`;
+  document.body.appendChild(voador);
+
+  const duracaoMs = 540;
+  const inicio = performance.now();
+
+  function quadro(agora) {
+    const t = Math.min(1, (agora - inicio) / duracaoMs);
+    // Ease-in-out cúbico
+    const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const inv = 1 - k;
+    const x = inv * inv * x0 + 2 * inv * k * x1 + k * k * x2;
+    const y = inv * inv * y0 + 2 * inv * k * y1 + k * k * y2;
+    const escala = 1.25 - 0.45 * k;
+    const opacidade = t > 0.85 ? Math.max(0, 1 - (t - 0.85) / 0.15) : 1;
+
+    voador.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${escala.toFixed(3)})`;
+    voador.style.opacity = opacidade.toFixed(2);
+
+    if (t < 1) {
+      requestAnimationFrame(quadro);
+    } else {
+      voador.remove();
+      el.placarPontosCaixa.classList.remove("placar-impacto");
+      void el.placarPontosCaixa.offsetWidth;
+      el.placarPontosCaixa.classList.add("placar-impacto");
+      animarContagemPlacar(pontuacaoAnterior, pontuacaoNova, 360);
+    }
+  }
+
+  requestAnimationFrame(quadro);
 }
 
 function aplicarTema(temaPreferido, { persistir = false } = {}) {
@@ -502,6 +606,8 @@ async function abrirRodadaAtual({
   el.gabaritoReal.classList.remove("pulso-exato", "gabarito-erro");
   el.legendaGabaritoTexto?.classList.remove("legenda-gabarito-erro");
   el.gabaritoReal.hidden = true;
+  el.badgeDiferencaPalco.hidden = true;
+  el.badgeDiferencaPalco.classList.remove("badge-diferenca-erro");
 
   el.refNome.textContent = referencia.nome;
   el.refAno.textContent = referencia.ano;
@@ -579,22 +685,28 @@ async function confirmarPalpite() {
   rodada.acertouExato = resultado.acertouExato;
   rodada.atingiuTeto = resultado.atingiuTeto;
 
+  const pontuacaoAnterior = estado.pontuacaoTotal;
   estado.pontuacaoTotal = calcularPontuacaoPartida(
     estado.rodadas
       .slice(0, estado.indiceRodada + 1)
       .map((r) => r.pontuacao),
   );
 
-  revelarNaRodada(rodada, { dimRefInicio, dimAlvoInicio });
+  revelarNaRodada(rodada, { dimRefInicio, dimAlvoInicio, pontuacaoAnterior });
 }
 
 function revelarNaRodada(
   rodada,
-  { dimRefInicio = null, dimAlvoInicio = null, animar = true } = {},
+  {
+    dimRefInicio = null,
+    dimAlvoInicio = null,
+    animar = true,
+    pontuacaoAnterior = estado.pontuacaoTotal,
+  } = {},
 ) {
   estado.revelado = true;
   el.subtitulo.textContent = "Compare seu palpite com o gabarito real";
-  atualizarCabecalhoPlacar();
+  atualizarCabecalhoPlacar(animar ? pontuacaoAnterior : estado.pontuacaoTotal);
 
   const { referencia, alvo } = rodada;
 
@@ -633,6 +745,10 @@ function revelarNaRodada(
   el.legendaGabaritoTexto?.classList.toggle("legenda-gabarito-erro", foraDaMargem);
   el.gabaritoReal.hidden = false;
 
+  el.badgeDiferencaPalco.textContent = formatarPercentual(rodada.diferencaPercentual);
+  el.badgeDiferencaPalco.classList.toggle("badge-diferenca-erro", foraDaMargem);
+  el.badgeDiferencaPalco.hidden = false;
+
   if (animar) {
     tocarAnimacaoRevelacao({
       diferencaPercentual: rodada.diferencaPercentual,
@@ -653,6 +769,12 @@ function revelarNaRodada(
           void el.gabaritoReal.offsetWidth;
           el.gabaritoReal.classList.add("pulso-exato");
         }
+        animarVooPontuacao({
+          pontosRodada: rodada.pontuacao,
+          pontuacaoAnterior,
+          pontuacaoNova: estado.pontuacaoTotal,
+          foraDaMargem,
+        });
       },
     });
   } else {

@@ -12,9 +12,11 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 - Contorno do gabarito na revelação em duas cores conforme a precisão: verde para diferença entre 0% e 20% e vermelho acima de 20%.
 - Botão "Reiniciar" no cabeçalho durante a partida (com diálogo de confirmação quando já há progresso) para descartar a partida em andamento e começar uma nova a partir da 1ª rodada.
 - Pílula em destaque com o ano de lançamento no canto superior direito dos cartões de referência e de comparação na tela principal.
+- Animação de impacto da pontuação na revelação: a porcentagem de diferença surge no centro do segundo objeto e os pontos da rodada voam em arco até a caixa de pontuação em destaque no canto superior direito, atualizando o total com contagem animada e pulso.
 
 ### Alterado
 
+- Cabeçalho simplificado e icônico: removidos os rótulos de texto de Rodada, Reiniciar, Como jogar e Ranking, adicionado ícone dedicado para a rodada (`1/10`) e destacada a caixa de pontuação no canto superior direito.
 - Fechamento da ficha técnica pelo botão `X` no topo, pelo botão "Fechar ficha" ou clicando fora da janela (no fundo escurecido), mantendo o interior livre para navegar pelas fotos e ler sem fechar por acidente.
 - Refinado o arraste da fita métrica em telas de toque: adicionada inércia suave ao soltar o dedo, ganho adaptativo para gestos rápidos, área de toque maior, cache de medidas do palco e gravação local com debounce para manter 60 fps sem engasgos no celular.
 

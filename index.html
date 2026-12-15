@@ -29,46 +29,45 @@
 
       <div class="cabecalho-acoes">
         <div
-          id="placar-cabecalho"
-          class="placar-pill"
+          id="placar-rodada-pill"
+          class="placar-pill placar-rodada-pill"
           aria-live="polite"
+          title="Rodada atual"
           hidden
         >
-          <span id="indicador-rodada" class="placar-rodada">Rodada 1 de 10</span>
-          <span class="divisor-vertical" aria-hidden="true"></span>
-          <span id="indicador-pontos" class="placar-pontos">0,0 pts</span>
+          <span class="placar-rodada-icone" data-icone="rodada" aria-hidden="true"></span>
+          <span id="indicador-rodada" class="placar-rodada">1/10</span>
         </div>
 
         <button
           type="button"
           id="btn-reiniciar"
-          class="btn-cabecalho"
+          class="btn-icone"
           aria-label="Reiniciar partida a partir da primeira rodada"
           title="Reiniciar partida"
           hidden
         >
           <span data-icone="reiniciar" aria-hidden="true"></span>
-          <span class="btn-cabecalho-texto">Reiniciar</span>
         </button>
 
         <button
           type="button"
           id="btn-como-jogar"
-          class="btn-cabecalho"
+          class="btn-icone"
           aria-label="Abrir instruções de como jogar"
+          title="Como jogar"
         >
           <span data-icone="ajuda" aria-hidden="true"></span>
-          <span class="btn-cabecalho-texto">Como jogar</span>
         </button>
 
         <button
           type="button"
           id="btn-ranking"
-          class="btn-cabecalho"
+          class="btn-icone"
           aria-label="Ver ranking local das 10 melhores pontuações"
+          title="Ranking local"
         >
           <span data-icone="trofeu" aria-hidden="true"></span>
-          <span class="btn-cabecalho-texto">Ranking</span>
         </button>
 
         <button
@@ -87,6 +86,16 @@
           aria-label="Alternar entre tema claro e escuro"
           title="Alternar tema claro/escuro"
         ></button>
+
+        <div
+          id="placar-pontos-caixa"
+          class="placar-pontos-destaque"
+          aria-live="polite"
+          title="Pontuação acumulada da partida (quanto menor, melhor)"
+          hidden
+        >
+          <span id="indicador-pontos" class="placar-pontos-valor">0,0 pts</span>
+        </div>
       </div>
     </header>
 
@@ -181,6 +190,7 @@
                 </span>
                 <div id="silhueta-alvo" class="desenho-objeto silhueta"></div>
                 <div id="gabarito-real" class="desenho-objeto gabarito" hidden></div>
+                <span id="badge-diferenca-palco" class="badge-diferenca-palco" aria-hidden="true" hidden></span>
               </button>
             </div>
           </div>
