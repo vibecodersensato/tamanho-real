@@ -102,10 +102,12 @@ const el = {
   legendaGabarito: document.getElementById("legenda-gabarito"),
   legendaGabaritoTexto: document.querySelector(".legenda-gabarito-texto"),
   refNome: document.getElementById("ref-nome"),
+  refAno: document.getElementById("ref-ano"),
   refAltura: document.getElementById("ref-altura"),
   btnFichaRodadaRef: document.getElementById("btn-ficha-rodada-ref"),
   silhuetaRef: document.getElementById("silhueta-ref"),
   alvoPapel: document.getElementById("alvo-papel"),
+  alvoAno: document.getElementById("alvo-ano"),
   alvoNome: document.getElementById("alvo-nome"),
   alvoPalpiteEtiqueta: document.getElementById("alvo-palpite-etiqueta"),
   btnFichaRodadaAlvo: document.getElementById("btn-ficha-rodada-alvo"),
@@ -162,7 +164,6 @@ const el = {
   modalFichaDescricao: document.getElementById("modal-ficha-descricao"),
   modalFichaContexto: document.getElementById("modal-ficha-contexto"),
   modalFichaFonte: document.getElementById("modal-ficha-fonte"),
-  btnFecharFicha: document.getElementById("btn-fechar-ficha"),
   btnOkFicha: document.getElementById("btn-ok-ficha"),
 
   modalReiniciar: document.getElementById("modal-reiniciar"),
@@ -360,8 +361,10 @@ async function abrirRodadaAtual({
   el.gabaritoReal.hidden = true;
 
   el.refNome.textContent = referencia.nome;
+  el.refAno.textContent = referencia.ano;
   el.refAltura.textContent = formatarAltura(referencia.alturaCm);
   el.alvoPapel.textContent = "Qual é a altura?";
+  el.alvoAno.textContent = alvo.ano;
   el.alvoNome.textContent = alvo.nome;
   el.btnFichaRodadaRef.setAttribute(
     "aria-label",
@@ -735,8 +738,11 @@ async function inicializar() {
       el.modalFicha.close();
     }
   }
-  el.btnFecharFicha.addEventListener("click", fecharModalFicha);
-  el.btnOkFicha.addEventListener("click", fecharModalFicha);
+  el.modalFicha.addEventListener("click", fecharModalFicha);
+  el.btnOkFicha.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    fecharModalFicha();
+  });
 
   el.btnReiniciar.addEventListener("click", () => {
     if (estado.tela !== "rodada") return;

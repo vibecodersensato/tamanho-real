@@ -232,6 +232,26 @@ input {
   color: var(--cor-on-primary-tint);
 }
 
+.etiqueta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-xs);
+}
+
+.etiqueta-ano {
+  font-family: var(--fonte-mono);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 10px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-primary);
+  color: var(--cor-on-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .etiqueta-papel {
   font-size: var(--texto-body-md);
   color: var(--cor-on-surface-muted);
@@ -1139,6 +1159,10 @@ input {
 
 .dialogo::backdrop {
   background-color: rgba(15, 20, 18, 0.55);
+}
+
+.dialogo-ficha {
+  cursor: pointer;
 }
 
 .dialogo-cabecalho {
