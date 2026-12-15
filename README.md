@@ -61,7 +61,7 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 ## Versão atual
 
-1.0.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
+1.1.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
 ## Este projeto foi criado com Urdume
 

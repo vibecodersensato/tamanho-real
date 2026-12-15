@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
-## [Não lançado]
+## [1.1.0] - 2026-12-15
 
 ### Adicionado
 
