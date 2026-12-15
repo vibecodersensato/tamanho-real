@@ -8,6 +8,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 - Novo pacote `evolucao-da-tecnologia` ("Evolução da Tecnologia") com mais 20 objetos históricos e modernos (de `4,2 cm` a `2,59 m`, de 1944 a 2020), contornos vetoriais autorais sem marcas, fontes verificadas e fotos reais candidatas em domínio público ou licença livre, elevando a coleção para 40 objetos.
 - Seleção de pacotes ao iniciar uma nova partida: permite escolher um, vários ou "Todos os pacotes" (padrão), exigindo ao menos um pacote selecionado.
+- Carrossel cíclico de fotos na ficha técnica do objeto: arraste para os lados (toque ou mouse), use as setas `‹`/`›` ou as setas do teclado para alternar entre todas as fotos candidatas do aparelho.
 - Contorno do gabarito na revelação em duas cores conforme a precisão: verde para diferença entre 0% e 20% e vermelho acima de 20%.
 - Botão "Reiniciar" no cabeçalho durante a partida (com diálogo de confirmação quando já há progresso) para descartar a partida em andamento e começar uma nova a partir da 1ª rodada.
 - Pílula em destaque com o ano de lançamento no canto superior direito dos cartões de referência e de comparação na tela principal.

@@ -8,4 +8,5 @@
 - fonte: IBM 5150 Technical Reference (gabinete 14,0 cm + monitor IBM 5151 30,5 cm)
 - svg: contorno.svg
 - imagem: imagens/01.png
+- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

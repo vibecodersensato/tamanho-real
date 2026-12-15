@@ -249,6 +249,36 @@ export async function validarColecao(entradasPacotes, opcoes = {}) {
         }
       }
 
+      const imagensReais = [];
+      if (imagemReal) {
+        imagensReais.push(imagemReal);
+      }
+
+      const listaExtra = Array.isArray(item?.imagens) ? item.imagens : [];
+      const baseImagemExtra = item?.pastaObjeto || pacote.pastaImagens;
+      for (const extraBruta of listaExtra) {
+        const limpa = String(extraBruta ?? "").trim();
+        if (
+          !limpa ||
+          !caminhoRelativoSeguro(limpa) ||
+          !EXTENSOES_IMAGEM.has(extensaoArquivo(limpa))
+        ) {
+          continue;
+        }
+        const caminhoExtra = unirCaminhoRelativo(baseImagemExtra, limpa);
+        if (!caminhoRelativoSeguro(caminhoExtra) || imagensReais.includes(caminhoExtra)) {
+          continue;
+        }
+        if (typeof verificarImagem === "function") {
+          const checagemExtra = await verificarImagem(caminhoExtra);
+          if (checagemExtra?.ok) {
+            imagensReais.push(caminhoExtra);
+          }
+        } else {
+          imagensReais.push(caminhoExtra);
+        }
+      }
+
       idsVistos.add(item.id);
       nomesVistos.add(nomeNormalizado);
 
@@ -263,6 +293,7 @@ export async function validarColecao(entradasPacotes, opcoes = {}) {
         fonte: String(item.fonte).trim(),
         caminhoSvg,
         imagemReal,
+        imagensReais,
         creditoImagem: imagemReal ? String(item.creditoImagem ?? "").trim() : "",
       });
     }

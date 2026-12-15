@@ -14,6 +14,7 @@ const MAPA_CHAVES = {
   arquivo_svg: "svg",
   imagem: "imagem",
   imagem_real: "imagem",
+  imagens: "imagens",
   credito_imagem: "credito_imagem",
   credito: "credito_imagem",
 };
@@ -97,6 +98,10 @@ function montarObjetoBruto({ nome, campos, pacoteId, idPadrao = "", svgPadrao = 
     fonte: campos.fonte ?? "",
     svg: campos.svg || svgPadrao,
     imagem: campos.imagem ?? "",
+    imagens: String(campos.imagens ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
     creditoImagem: campos.credito_imagem ?? "",
   };
 }

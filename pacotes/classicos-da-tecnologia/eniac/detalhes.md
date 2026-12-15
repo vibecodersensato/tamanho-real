@@ -8,4 +8,5 @@
 - fonte: Computer History Museum (painéis de ~2,4 m / 8 ft de altura)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (U.S. Army Photo — Domínio Público)

@@ -8,4 +8,5 @@
 - fonte: Padrão Red Book Philips/Sony IEC 60908 (120 mm / 12,0 cm de diâmetro)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA 2.0)

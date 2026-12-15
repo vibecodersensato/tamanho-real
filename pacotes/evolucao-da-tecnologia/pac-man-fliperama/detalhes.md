@@ -8,4 +8,5 @@
 - fonte: Midway Pac-Man Upright Cabinet Specifications (73 in / 1,85 m)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.png
 - credito_imagem: Wikimedia Commons (CC BY-SA 3.0)

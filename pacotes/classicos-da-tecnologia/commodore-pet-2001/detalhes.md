@@ -8,4 +8,5 @@
 - fonte: Commodore PET 2001 User Manual (14 in / 35,6 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

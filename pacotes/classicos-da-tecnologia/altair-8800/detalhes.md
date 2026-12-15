@@ -8,4 +8,5 @@
 - fonte: MITS Altair 8800 Assembly Manual (7 in / 17,8 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

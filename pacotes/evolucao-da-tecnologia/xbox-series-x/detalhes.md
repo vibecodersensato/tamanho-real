@@ -8,4 +8,5 @@
 - fonte: Microsoft Hardware Specifications (301 mm / 30,1 cm na vertical)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.png, imagens/03.png
 - credito_imagem: Wikimedia Commons (Public domain)

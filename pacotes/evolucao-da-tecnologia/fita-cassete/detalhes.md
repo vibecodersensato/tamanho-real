@@ -8,4 +8,5 @@
 - fonte: Padrão IEC 60094 / Philips Compact Cassette (63,5 mm / 6,4 cm)
 - svg: contorno.svg
 - imagem: imagens/01.png
+- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA 4.0)

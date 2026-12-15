@@ -8,4 +8,5 @@
 - fonte: Norma ISO/IEC 9529 e especificações Sony (93,7 mm / 9,4 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

@@ -8,4 +8,5 @@
 - fonte: Polaroid SX-70 Land Camera Manual (3,9 in / 10,0 cm aberta em uso)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (Public domain)

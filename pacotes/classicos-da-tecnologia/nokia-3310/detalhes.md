@@ -8,4 +8,5 @@
 - fonte: Nokia 3310 Technical Specifications (113 mm / 11,3 cm)
 - svg: contorno.svg
 - imagem: imagens/01.png
+- imagens: imagens/01.png, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

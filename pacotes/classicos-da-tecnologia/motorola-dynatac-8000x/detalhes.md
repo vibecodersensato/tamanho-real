@@ -8,4 +8,5 @@
 - fonte: Smithsonian Institution e Motorola Archives (13 in / 33,0 cm com antena)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

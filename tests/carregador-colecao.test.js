@@ -189,6 +189,10 @@ describe("carregador-colecao", () => {
 
     for (const obj of resultado.colecao) {
       assert.ok(obj.imagemReal, `Objeto ${obj.id} sem imagemReal selecionada`);
+      assert.ok(
+        Array.isArray(obj.imagensReais) && obj.imagensReais.length >= 2,
+        `Objeto ${obj.id} deveria expor >= 2 fotos em imagensReais`,
+      );
       assert.ok(obj.creditoImagem.length > 0, `Objeto ${obj.id} sem crédito de imagem`);
       const pastaCandidatas = dirname(
         join(DIR_APP, obj.imagemReal.replace(/^\.\//, "")),

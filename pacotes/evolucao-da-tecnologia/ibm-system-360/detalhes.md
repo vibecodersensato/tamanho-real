@@ -8,4 +8,5 @@
 - fonte: IBM System/360 Model 30 Physical Planning Manual (60 in / 1,52 m — unidade IBM 2030)
 - svg: contorno.svg
 - imagem: imagens/03.jpg
+- imagens: imagens/03.jpg, imagens/01.jpg, imagens/02.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

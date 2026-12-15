@@ -8,4 +8,5 @@
 - fonte: Commodore 64 Programmer's Reference Guide (3,0 in / 7,6 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.png
 - credito_imagem: Wikimedia Commons (CC BY-SA 2.5)

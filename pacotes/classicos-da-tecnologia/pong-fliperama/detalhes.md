@@ -8,4 +8,5 @@
 - fonte: Atari Pong Arcade Service Manual (55 in / 139,7 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (Signed Pong Cabinet — CC)

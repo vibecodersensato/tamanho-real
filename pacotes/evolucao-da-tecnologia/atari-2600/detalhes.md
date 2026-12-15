@@ -8,4 +8,5 @@
 - fonte: Atari Video Computer System Manual (3,5 in / 8,9 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (Public domain)

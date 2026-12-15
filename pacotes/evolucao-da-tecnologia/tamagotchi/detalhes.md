@@ -8,4 +8,5 @@
 - fonte: Bandai Tamagotchi Original 1996 (53 mm / 5,3 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.png, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA 3.0)

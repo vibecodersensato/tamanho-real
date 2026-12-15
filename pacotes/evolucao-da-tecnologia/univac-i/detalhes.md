@@ -8,4 +8,5 @@
 - fonte: Smithsonian National Museum of American History (8,5 ft / 2,59 m)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA 4.0)

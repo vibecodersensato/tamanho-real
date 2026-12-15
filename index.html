@@ -416,7 +416,31 @@
         </div>
 
         <figure id="modal-ficha-foto-bloco" class="ficha-foto-bloco" hidden>
-          <img id="modal-ficha-foto" class="ficha-foto" alt="" loading="lazy" />
+          <div id="modal-ficha-carrossel" class="ficha-carrossel">
+            <button
+              type="button"
+              id="btn-foto-anterior"
+              class="btn-carrossel btn-carrossel-ant"
+              aria-label="Foto anterior"
+              hidden
+            >
+              ‹
+            </button>
+            <img id="modal-ficha-foto" class="ficha-foto" alt="" loading="lazy" draggable="false" />
+            <button
+              type="button"
+              id="btn-foto-proxima"
+              class="btn-carrossel btn-carrossel-prox"
+              aria-label="Próxima foto"
+              hidden
+            >
+              ›
+            </button>
+          </div>
+          <div id="modal-ficha-foto-barra" class="ficha-carrossel-barra" hidden>
+            <div id="modal-ficha-foto-pontos" class="ficha-carrossel-pontos" aria-hidden="true"></div>
+            <span id="modal-ficha-foto-contador" class="ficha-carrossel-contador"></span>
+          </div>
           <figcaption id="modal-ficha-foto-credito" class="ficha-credito"></figcaption>
         </figure>
 

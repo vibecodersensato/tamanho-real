@@ -79,6 +79,9 @@ const estado = {
 
 let fitaMetrica = null;
 let timerPersistencia = null;
+let fotosFichaAtuais = [];
+let indiceFotoFicha = 0;
+let nomeObjetoFichaAtual = "";
 const mediaTemaSistema =
   typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-color-scheme: dark)")
@@ -166,7 +169,13 @@ const el = {
   modalFichaAltura: document.getElementById("modal-ficha-altura"),
   modalFichaAvisoOculto: document.getElementById("modal-ficha-aviso-oculto"),
   modalFichaFotoBloco: document.getElementById("modal-ficha-foto-bloco"),
+  modalFichaCarrossel: document.getElementById("modal-ficha-carrossel"),
+  btnFotoAnterior: document.getElementById("btn-foto-anterior"),
+  btnFotoProxima: document.getElementById("btn-foto-proxima"),
   modalFichaFoto: document.getElementById("modal-ficha-foto"),
+  modalFichaFotoBarra: document.getElementById("modal-ficha-foto-barra"),
+  modalFichaFotoPontos: document.getElementById("modal-ficha-foto-pontos"),
+  modalFichaFotoContador: document.getElementById("modal-ficha-foto-contador"),
   modalFichaFotoCredito: document.getElementById("modal-ficha-foto-credito"),
   modalFichaDescricao: document.getElementById("modal-ficha-descricao"),
   modalFichaContexto: document.getElementById("modal-ficha-contexto"),
@@ -279,9 +288,47 @@ function aplicarSom(ativo, { persistir = false } = {}) {
   }
 }
 
+function renderizarFotoCarrosselFicha() {
+  const total = fotosFichaAtuais.length;
+  if (total === 0) {
+    el.modalFichaFoto.removeAttribute("src");
+    el.modalFichaFotoBloco.hidden = true;
+    return;
+  }
+
+  indiceFotoFicha = ((indiceFotoFicha % total) + total) % total;
+  const urlAtual = fotosFichaAtuais[indiceFotoFicha];
+  el.modalFichaFoto.src = urlAtual;
+  el.modalFichaFoto.alt = `Foto ${indiceFotoFicha + 1} de ${total} — ${nomeObjetoFichaAtual}`;
+  el.modalFichaFoto.style.transform = "translate3d(0, 0, 0)";
+  el.modalFichaFotoBloco.hidden = false;
+
+  const temVarias = total > 1;
+  el.btnFotoAnterior.hidden = !temVarias;
+  el.btnFotoProxima.hidden = !temVarias;
+  el.modalFichaFotoBarra.hidden = !temVarias;
+
+  if (temVarias) {
+    el.modalFichaFotoContador.textContent = `${indiceFotoFicha + 1} / ${total} · arraste para o lado`;
+    el.modalFichaFotoPontos.replaceChildren();
+    for (let i = 0; i < total; i += 1) {
+      const ponto = document.createElement("span");
+      ponto.className = `ficha-carrossel-ponto${i === indiceFotoFicha ? " ativo" : ""}`;
+      el.modalFichaFotoPontos.appendChild(ponto);
+    }
+  }
+}
+
+function navegarFotoFicha(direcao) {
+  if (fotosFichaAtuais.length <= 1) return;
+  indiceFotoFicha = (indiceFotoFicha + direcao + fotosFichaAtuais.length) % fotosFichaAtuais.length;
+  renderizarFotoCarrosselFicha();
+}
+
 function abrirModalFicha(objeto, { ocultarAlturaEFoto = false } = {}) {
   if (!objeto) return;
 
+  nomeObjetoFichaAtual = objeto.nome;
   el.modalFichaTitulo.textContent = objeto.nome;
   el.modalFichaAno.textContent = objeto.ano;
   el.modalFichaDescricao.textContent = objeto.descricao;
@@ -291,6 +338,8 @@ function abrirModalFicha(objeto, { ocultarAlturaEFoto = false } = {}) {
     el.modalFichaAltura.hidden = true;
     el.modalFichaAltura.textContent = "";
     el.modalFichaAvisoOculto.hidden = false;
+    fotosFichaAtuais = [];
+    indiceFotoFicha = 0;
     el.modalFichaFoto.removeAttribute("src");
     el.modalFichaFotoBloco.hidden = true;
     el.modalFichaFonte.hidden = true;
@@ -302,16 +351,18 @@ function abrirModalFicha(objeto, { ocultarAlturaEFoto = false } = {}) {
     el.modalFichaFonte.textContent = `Fonte da medida: ${objeto.fonte}`;
     el.modalFichaFonte.hidden = false;
 
-    if (objeto.imagemReal) {
-      el.modalFichaFoto.src = objeto.imagemReal;
-      el.modalFichaFoto.alt = `Foto real de ${objeto.nome}`;
-      el.modalFichaFotoCredito.textContent = objeto.creditoImagem || "";
-      el.modalFichaFotoCredito.hidden = !objeto.creditoImagem;
-      el.modalFichaFotoBloco.hidden = false;
-    } else {
-      el.modalFichaFoto.removeAttribute("src");
-      el.modalFichaFotoBloco.hidden = true;
-    }
+    const listaFotos =
+      Array.isArray(objeto.imagensReais) && objeto.imagensReais.length > 0
+        ? objeto.imagensReais
+        : objeto.imagemReal
+          ? [objeto.imagemReal]
+          : [];
+
+    fotosFichaAtuais = [...listaFotos];
+    indiceFotoFicha = 0;
+    el.modalFichaFotoCredito.textContent = objeto.creditoImagem || "";
+    el.modalFichaFotoCredito.hidden = !objeto.creditoImagem;
+    renderizarFotoCarrosselFicha();
   }
 
   if (!el.modalFicha.open) {
@@ -827,7 +878,85 @@ async function inicializar() {
   });
 
   el.modalFichaFoto.addEventListener("error", () => {
-    el.modalFichaFotoBloco.hidden = true;
+    if (fotosFichaAtuais.length > 1) {
+      fotosFichaAtuais.splice(indiceFotoFicha, 1);
+      renderizarFotoCarrosselFicha();
+    } else {
+      el.modalFichaFotoBloco.hidden = true;
+    }
+  });
+
+  // Carrossel tátil cíclico de fotos na ficha (sem fechar o modal ao arrastar ou clicar nas setas)
+  let swipeFotoAtivo = false;
+  let swipeFotoPointerId = null;
+  let swipeFotoInicioX = 0;
+  let swipeFotoDeltaX = 0;
+
+  el.modalFichaFotoBloco.addEventListener("click", (ev) => {
+    if (fotosFichaAtuais.length > 1) {
+      ev.stopPropagation();
+    }
+  });
+
+  el.btnFotoAnterior.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    navegarFotoFicha(-1);
+  });
+
+  el.btnFotoProxima.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    navegarFotoFicha(1);
+  });
+
+  el.modalFichaCarrossel.addEventListener("pointerdown", (ev) => {
+    if (fotosFichaAtuais.length <= 1) return;
+    if (ev.target === el.btnFotoAnterior || ev.target === el.btnFotoProxima) return;
+    if (ev.button !== 0 && ev.pointerType === "mouse") return;
+    swipeFotoAtivo = true;
+    swipeFotoPointerId = ev.pointerId;
+    swipeFotoInicioX = ev.clientX;
+    swipeFotoDeltaX = 0;
+    el.modalFichaFoto.classList.add("arrastando");
+    try {
+      el.modalFichaCarrossel.setPointerCapture(ev.pointerId);
+    } catch {
+      // Ignora sem capture
+    }
+  });
+
+  el.modalFichaCarrossel.addEventListener("pointermove", (ev) => {
+    if (!swipeFotoAtivo || ev.pointerId !== swipeFotoPointerId) return;
+    swipeFotoDeltaX = ev.clientX - swipeFotoInicioX;
+    const deslocamentoVisual = Math.max(-90, Math.min(90, swipeFotoDeltaX * 0.55));
+    el.modalFichaFoto.style.transform = `translate3d(${deslocamentoVisual}px, 0, 0)`;
+  });
+
+  function finalizarSwipeFoto(ev) {
+    if (!swipeFotoAtivo || (ev && ev.pointerId !== swipeFotoPointerId)) return;
+    swipeFotoAtivo = false;
+    swipeFotoPointerId = null;
+    el.modalFichaFoto.classList.remove("arrastando");
+
+    if (Math.abs(swipeFotoDeltaX) >= 32) {
+      navegarFotoFicha(swipeFotoDeltaX < 0 ? 1 : -1);
+    } else {
+      el.modalFichaFoto.style.transform = "translate3d(0, 0, 0)";
+    }
+    swipeFotoDeltaX = 0;
+  }
+
+  el.modalFichaCarrossel.addEventListener("pointerup", finalizarSwipeFoto);
+  el.modalFichaCarrossel.addEventListener("pointercancel", finalizarSwipeFoto);
+
+  el.modalFicha.addEventListener("keydown", (ev) => {
+    if (!el.modalFicha.open || fotosFichaAtuais.length <= 1) return;
+    if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      navegarFotoFicha(-1);
+    } else if (ev.key === "ArrowRight") {
+      ev.preventDefault();
+      navegarFotoFicha(1);
+    }
   });
 
   el.btnSom.addEventListener("click", () => {

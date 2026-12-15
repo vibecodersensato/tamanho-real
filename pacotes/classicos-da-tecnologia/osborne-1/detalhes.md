@@ -8,4 +8,5 @@
 - fonte: Osborne 1 User's Guide (9 in / 22,9 cm fechado)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

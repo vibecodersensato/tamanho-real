@@ -250,6 +250,9 @@ export async function carregarColecao(opcoes = {}) {
     imagemReal: objeto.imagemReal
       ? resolverUrlRelativa(baseUrl, objeto.imagemReal)
       : null,
+    imagensReais: (objeto.imagensReais || []).map((img) =>
+      resolverUrlRelativa(baseUrl, img),
+    ),
   }));
 
   if (colecaoResolvida.length === 0) {

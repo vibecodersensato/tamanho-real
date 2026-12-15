@@ -8,4 +8,5 @@
 - fonte: Apple Technical Specifications — Mac Pro Late 2013 (25,1 cm)
 - svg: contorno.svg
 - imagem: imagens/01.png
+- imagens: imagens/01.png, imagens/02.jpg, imagens/03.png
 - credito_imagem: Wikimedia Commons (CC BY 3.0)

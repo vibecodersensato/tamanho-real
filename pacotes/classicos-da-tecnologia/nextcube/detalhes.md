@@ -8,4 +8,5 @@
 - fonte: NeXT Computer Technical Specifications (cubo de 12 in / 30,5 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

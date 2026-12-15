@@ -8,4 +8,5 @@
 - fonte: Nintendo Hardware Specifications (3,5 in / 8,9 cm)
 - svg: contorno.svg
 - imagem: imagens/01.png
+- imagens: imagens/01.png, imagens/02.png, imagens/03.png
 - credito_imagem: Wikimedia Commons (Domínio Público / CC)

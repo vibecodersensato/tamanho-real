@@ -8,4 +8,5 @@
 - fonte: Apple II Reference Manual (11,4 cm) + Disk II Specs (8,0 cm) + Apple Monitor II Manual (27,0 cm) = 46,4 cm empilhado
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (CC BY-SA)

@@ -8,4 +8,5 @@
 - fonte: Apple Macintosh 128K Technical Specifications (13,6 in / 34,5 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikimedia Commons (All About Apple — CC BY-SA)

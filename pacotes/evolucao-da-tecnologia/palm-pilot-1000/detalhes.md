@@ -8,4 +8,5 @@
 - fonte: U.S. Robotics Pilot 1000 Handbook (4,7 in / 11,9 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg
 - credito_imagem: Wikimedia Commons (PD)
