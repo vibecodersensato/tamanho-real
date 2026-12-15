@@ -256,17 +256,60 @@ export async function carregarColecao(opcoes = {}) {
     return {
       ok: false,
       colecao: [],
+      pacotes: [],
       descartados: validacao.descartados,
       avisos: todosAvisos,
       erro: "Nenhum objeto válido pôde ser carregado da coleção.",
     };
   }
 
+  const pacotesDisponiveis = entradasPacotes
+    .map(({ pacote }) => ({
+      id: pacote.id,
+      titulo: pacote.titulo,
+      quantidade: colecaoResolvida.filter((o) => o.pacoteId === pacote.id).length,
+    }))
+    .filter((p) => p.quantidade > 0);
+
   return {
     ok: true,
     colecao: colecaoResolvida,
+    pacotes: pacotesDisponiveis,
     descartados: validacao.descartados,
     avisos: todosAvisos,
+    erro: null,
+  };
+}
+
+export function filtrarColecaoPorPacotes(colecao, idsPacotesSelecionados) {
+  const selecionados = Array.isArray(idsPacotesSelecionados)
+    ? idsPacotesSelecionados.filter((id) => typeof id === "string" && id.trim().length > 0)
+    : [];
+
+  if (selecionados.length === 0) {
+    return {
+      ok: false,
+      objetos: [],
+      erro: "Escolha pelo menos um pacote para começar a partida.",
+    };
+  }
+
+  const conjunto = new Set(selecionados);
+  const objetos = (Array.isArray(colecao) ? colecao : []).filter((obj) =>
+    conjunto.has(obj?.pacoteId),
+  );
+
+  if (objetos.length === 0) {
+    return {
+      ok: false,
+      objetos: [],
+      erro: "Nenhum objeto válido foi encontrado nos pacotes selecionados.",
+    };
+  }
+
+  return {
+    ok: true,
+    objetos,
     erro: null,
   };
 }

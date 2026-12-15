@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { carregarColecao } from "../js/colecao/carregador-colecao.js";
+import {
+  carregarColecao,
+  filtrarColecaoPorPacotes,
+} from "../js/colecao/carregador-colecao.js";
 
 const DIR_ATUAL = fileURLToPath(new URL(".", import.meta.url));
 const DIR_APP = resolve(DIR_ATUAL, "..");
@@ -182,6 +185,7 @@ describe("carregador-colecao", () => {
     assert.equal(resultado.descartados.length, 0, JSON.stringify(resultado.descartados));
     assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
     assert.ok(resultado.colecao.length >= 40, `Esperado >= 40 objetos, encontrados: ${resultado.colecao.length}`);
+    assert.ok(Array.isArray(resultado.pacotes) && resultado.pacotes.length >= 2);
 
     for (const obj of resultado.colecao) {
       assert.ok(obj.imagemReal, `Objeto ${obj.id} sem imagemReal selecionada`);
@@ -208,5 +212,25 @@ describe("carregador-colecao", () => {
       }
     }
     assert.ok(paresValidos >= 10, `Pares válidos insuficientes: ${paresValidos}`);
+  });
+
+  it("filtra a coleção pelos pacotes selecionados e obriga escolher pelo menos um pacote", () => {
+    const colecao = [
+      { id: "a", pacoteId: "p1", alturaCm: 10 },
+      { id: "b", pacoteId: "p2", alturaCm: 20 },
+      { id: "c", pacoteId: "p2", alturaCm: 30 },
+    ];
+
+    const vazio = filtrarColecaoPorPacotes(colecao, []);
+    assert.equal(vazio.ok, false);
+    assert.match(vazio.erro, /pelo menos um pacote/i);
+
+    const umPacote = filtrarColecaoPorPacotes(colecao, ["p2"]);
+    assert.equal(umPacote.ok, true);
+    assert.equal(umPacote.objetos.length, 2);
+
+    const todos = filtrarColecaoPorPacotes(colecao, ["p1", "p2"]);
+    assert.equal(todos.ok, true);
+    assert.equal(todos.objetos.length, 3);
   });
 });

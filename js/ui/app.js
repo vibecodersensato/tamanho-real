@@ -1,4 +1,7 @@
-import { carregarColecao } from "../colecao/carregador-colecao.js";
+import {
+  carregarColecao,
+  filtrarColecaoPorPacotes,
+} from "../colecao/carregador-colecao.js";
 import {
   instrucoesJaVistas,
   lerTemaPreferido,
@@ -63,6 +66,8 @@ const estado = {
   temaPreferido: "auto",
   somAtivo: true,
   colecao: [],
+  pacotes: [],
+  pacotesSelecionados: [],
   rodadas: [],
   indiceRodada: 0,
   posicaoRegua: POSICAO_INICIAL,
@@ -172,6 +177,16 @@ const el = {
   btnFecharReiniciar: document.getElementById("btn-fechar-reiniciar"),
   btnCancelarReiniciar: document.getElementById("btn-cancelar-reiniciar"),
   btnConfirmarReiniciar: document.getElementById("btn-confirmar-reiniciar"),
+
+  modalPacotes: document.getElementById("modal-pacotes"),
+  formPacotes: document.getElementById("form-pacotes"),
+  chkPacotesTodos: document.getElementById("chk-pacotes-todos"),
+  pacotesTotalObjetos: document.getElementById("pacotes-total-objetos"),
+  listaPacotesSelecao: document.getElementById("lista-pacotes-selecao"),
+  erroPacotes: document.getElementById("erro-pacotes"),
+  acoesModalPacotes: document.getElementById("acoes-modal-pacotes"),
+  btnCancelarPacotes: document.getElementById("btn-cancelar-pacotes"),
+  btnIniciarComPacotes: document.getElementById("btn-iniciar-com-pacotes"),
 };
 
 function mostrarTela(nome) {
@@ -684,20 +699,105 @@ function avancarRodada() {
   abrirRodadaAtual();
 }
 
+function obterIdsPacotesMarcadosNoModal() {
+  const inputs = el.listaPacotesSelecao.querySelectorAll('input[type="checkbox"]:checked');
+  return Array.from(inputs).map((input) => input.value);
+}
+
+function sincronizarEstadoModalPacotes() {
+  const marcados = obterIdsPacotesMarcadosNoModal();
+  const total = estado.pacotes.length;
+
+  el.chkPacotesTodos.checked = marcados.length === total && total > 0;
+  el.chkPacotesTodos.indeterminate = marcados.length > 0 && marcados.length < total;
+
+  if (marcados.length === 0) {
+    el.erroPacotes.textContent = "Escolha pelo menos um pacote para começar a partida.";
+    el.erroPacotes.hidden = false;
+    el.btnIniciarComPacotes.disabled = true;
+  } else {
+    el.erroPacotes.hidden = true;
+    el.erroPacotes.textContent = "";
+    el.btnIniciarComPacotes.disabled = false;
+  }
+}
+
+function abrirModalPacotes({ permitirCancelar = false } = {}) {
+  const totalObjetos = estado.pacotes.reduce((acc, p) => acc + p.quantidade, 0);
+  el.pacotesTotalObjetos.textContent = `${totalObjetos} objetos`;
+
+  const selecionadosAtuais =
+    estado.pacotesSelecionados.length > 0
+      ? new Set(estado.pacotesSelecionados)
+      : new Set(estado.pacotes.map((p) => p.id));
+
+  el.listaPacotesSelecao.replaceChildren();
+
+  for (const pacote of estado.pacotes) {
+    const label = document.createElement("label");
+    label.className = "pacote-opcao";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "pacote-checkbox";
+    checkbox.value = pacote.id;
+    checkbox.checked = selecionadosAtuais.has(pacote.id);
+    checkbox.addEventListener("change", sincronizarEstadoModalPacotes);
+
+    const info = document.createElement("span");
+    info.className = "pacote-opcao-info";
+
+    const titulo = document.createElement("strong");
+    titulo.className = "pacote-opcao-titulo";
+    titulo.textContent = pacote.titulo;
+
+    const qtd = document.createElement("span");
+    qtd.className = "pacote-opcao-qtd";
+    qtd.textContent = `${pacote.quantidade} ${pacote.quantidade === 1 ? "objeto" : "objetos"}`;
+
+    info.append(titulo, qtd);
+    label.append(checkbox, info);
+    el.listaPacotesSelecao.appendChild(label);
+  }
+
+  el.btnCancelarPacotes.hidden = !permitirCancelar;
+  el.acoesModalPacotes.classList.toggle("dialogo-acoes-duplas", permitirCancelar);
+  el.btnIniciarComPacotes.classList.toggle("btn-largura-total", !permitirCancelar);
+
+  sincronizarEstadoModalPacotes();
+
+  if (!el.modalPacotes.open) {
+    el.modalPacotes.showModal();
+  }
+}
+
 async function reiniciarPartida() {
   cancelarAnimacaoRevelacao();
   limparPartidaEmAndamento();
-  await iniciarNovaPartida();
+  if (estado.pacotes.length > 1) {
+    abrirModalPacotes({ permitirCancelar: false });
+  } else {
+    await iniciarNovaPartida(estado.pacotes.map((p) => p.id));
+  }
 }
 
-async function iniciarNovaPartida() {
-  const sorteio = sortearPartida(estado.colecao, { totalRodadas: TOTAL_RODADAS });
-  if (!sorteio.ok) {
-    el.mensagemErro.textContent = sorteio.erro;
-    mostrarTela("erro");
-    return;
+async function iniciarNovaPartida(idsPacotes = null) {
+  const pacotesAlvo =
+    Array.isArray(idsPacotes) && idsPacotes.length > 0
+      ? idsPacotes
+      : estado.pacotes.map((p) => p.id);
+
+  const filtro = filtrarColecaoPorPacotes(estado.colecao, pacotesAlvo);
+  if (!filtro.ok) {
+    return { ok: false, erro: filtro.erro };
   }
 
+  const sorteio = sortearPartida(filtro.objetos, { totalRodadas: TOTAL_RODADAS });
+  if (!sorteio.ok) {
+    return { ok: false, erro: sorteio.erro };
+  }
+
+  estado.pacotesSelecionados = pacotesAlvo;
   estado.rodadas = sorteio.rodadas.map((r) => ({
     ...r,
     palpiteCm: null,
@@ -710,6 +810,7 @@ async function iniciarNovaPartida() {
   estado.pontuacaoTotal = 0;
 
   await abrirRodadaAtual();
+  return { ok: true, erro: null };
 }
 
 async function inicializar() {
@@ -766,11 +867,56 @@ async function inicializar() {
     if (estado.tela !== "rodada") return;
     const jaTemProgresso = estado.indiceRodada > 0 || estado.revelado;
     if (!jaTemProgresso) {
-      reiniciarPartida();
+      if (estado.pacotes.length > 1) {
+        abrirModalPacotes({ permitirCancelar: true });
+      } else {
+        reiniciarPartida();
+      }
       return;
     }
     if (!el.modalReiniciar.open) {
       el.modalReiniciar.showModal();
+    }
+  });
+
+  el.chkPacotesTodos.addEventListener("change", () => {
+    const marcar = el.chkPacotesTodos.checked;
+    const inputs = el.listaPacotesSelecao.querySelectorAll('input[type="checkbox"]');
+    for (const input of inputs) {
+      input.checked = marcar;
+    }
+    sincronizarEstadoModalPacotes();
+  });
+
+  el.btnCancelarPacotes.addEventListener("click", () => {
+    if (el.modalPacotes.open) {
+      el.modalPacotes.close();
+    }
+  });
+
+  el.modalPacotes.addEventListener("cancel", (ev) => {
+    if (el.btnCancelarPacotes.hidden) {
+      ev.preventDefault();
+    }
+  });
+
+  el.formPacotes.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const marcados = obterIdsPacotesMarcadosNoModal();
+    if (marcados.length === 0) {
+      sincronizarEstadoModalPacotes();
+      return;
+    }
+
+    const res = await iniciarNovaPartida(marcados);
+    if (!res.ok) {
+      el.erroPacotes.textContent = res.erro;
+      el.erroPacotes.hidden = false;
+      return;
+    }
+
+    if (el.modalPacotes.open) {
+      el.modalPacotes.close();
     }
   });
 
@@ -791,6 +937,9 @@ async function inicializar() {
   el.btnEntendiInstrucoes.addEventListener("click", fecharModalInstrucoes);
   el.modalInstrucoes.addEventListener("close", () => {
     marcarInstrucoesVistas();
+    if (estado.rodadas.length === 0 && estado.pacotes.length > 0 && !el.modalPacotes.open) {
+      abrirModalPacotes({ permitirCancelar: false });
+    }
   });
 
   el.btnRanking.addEventListener("click", abrirModalRanking);
@@ -882,7 +1031,8 @@ async function inicializar() {
       el.modalFicha.open ||
       el.modalInstrucoes.open ||
       el.modalRanking.open ||
-      el.modalReiniciar.open
+      el.modalReiniciar.open ||
+      el.modalPacotes.open
     ) {
       return;
     }
@@ -907,7 +1057,13 @@ async function inicializar() {
 
   el.btnConfirmar.addEventListener("click", confirmarPalpite);
   el.btnProxima.addEventListener("click", avancarRodada);
-  el.btnJogarNovamente.addEventListener("click", iniciarNovaPartida);
+  el.btnJogarNovamente.addEventListener("click", () => {
+    if (estado.pacotes.length > 1) {
+      abrirModalPacotes({ permitirCancelar: false });
+    } else {
+      iniciarNovaPartida();
+    }
+  });
   el.btnTentarNovamente.addEventListener("click", carregarEIniciar);
 
   window.addEventListener("resize", () => {
@@ -932,6 +1088,8 @@ async function inicializar() {
 
   if (!instrucoesJaVistas()) {
     abrirModalInstrucoes();
+  } else if (estado.rodadas.length === 0 && estado.pacotes.length > 0) {
+    abrirModalPacotes({ permitirCancelar: false });
   }
 }
 
@@ -944,6 +1102,9 @@ async function carregarEIniciar() {
     return;
   }
   estado.colecao = resultado.colecao;
+  estado.pacotes = resultado.pacotes || [];
+  estado.pacotesSelecionados = estado.pacotes.map((p) => p.id);
+
   const partidaSalva = restaurarPartidaEmAndamento(estado.colecao);
   if (partidaSalva) {
     estado.rodadas = partidaSalva.rodadas;
@@ -956,7 +1117,14 @@ async function carregarEIniciar() {
     });
     return;
   }
-  await iniciarNovaPartida();
+
+  if (estado.pacotes.length <= 1) {
+    const res = await iniciarNovaPartida();
+    if (!res.ok) {
+      el.mensagemErro.textContent = res.erro;
+      mostrarTela("erro");
+    }
+  }
 }
 
 inicializar();

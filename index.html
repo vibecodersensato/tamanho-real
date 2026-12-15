@@ -459,6 +459,39 @@
       </div>
     </dialog>
 
+    <!-- Diálogo: Escolher pacotes para a partida -->
+    <dialog id="modal-pacotes" class="dialogo" aria-labelledby="titulo-modal-pacotes">
+      <div class="dialogo-cabecalho">
+        <h2 id="titulo-modal-pacotes" class="dialogo-titulo">Escolha os pacotes da partida</h2>
+      </div>
+      <form id="form-pacotes" class="dialogo-corpo" novalidate>
+        <p class="texto-suave">
+          Selecione um ou mais pacotes para participar das 10 rodadas, ou jogue com todos.
+        </p>
+
+        <label class="pacote-opcao pacote-opcao-todos">
+          <input type="checkbox" id="chk-pacotes-todos" class="pacote-checkbox" checked />
+          <span class="pacote-opcao-info">
+            <strong class="pacote-opcao-titulo">Todos os pacotes</strong>
+            <span id="pacotes-total-objetos" class="pacote-opcao-qtd"></span>
+          </span>
+        </label>
+
+        <div id="lista-pacotes-selecao" class="lista-pacotes-selecao" role="group" aria-label="Pacotes disponíveis"></div>
+
+        <p id="erro-pacotes" class="texto-erro" role="alert" hidden></p>
+
+        <div id="acoes-modal-pacotes" class="dialogo-rodape">
+          <button type="button" id="btn-cancelar-pacotes" class="btn-secundario" hidden>
+            Cancelar
+          </button>
+          <button type="submit" id="btn-iniciar-com-pacotes" class="btn-primario btn-largura-total">
+            Começar partida
+          </button>
+        </div>
+      </form>
+    </dialog>
+
     <script type="module" src="./js/ui/app.js"></script>
   </body>
 </html>
