@@ -262,8 +262,51 @@ input {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-top: var(--espaco-sm);
+  padding: var(--espaco-sm) 0 0;
   position: relative;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--raio-lg);
+  color: inherit;
+  font: inherit;
+}
+
+.palco-clicavel {
+  cursor: pointer;
+  transition: background-color var(--transicao-estado), border-color var(--transicao-estado);
+}
+
+.palco-clicavel:hover,
+.palco-clicavel:focus-visible {
+  background-color: var(--cor-surface-subtle);
+  border-color: var(--cor-border);
+}
+
+.palco-dica-ficha {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--raio-full);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-on-surface-muted);
+  background-color: var(--cor-surface-card);
+  border: 1px solid var(--cor-border);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity var(--transicao-estado), color var(--transicao-estado), border-color var(--transicao-estado);
+}
+
+.palco-clicavel:hover .palco-dica-ficha,
+.palco-clicavel:focus-visible .palco-dica-ficha {
+  opacity: 1;
+  color: var(--cor-primary);
+  border-color: var(--cor-primary);
 }
 
 .palco-sobreposto {
@@ -413,23 +456,159 @@ input {
   background-color: var(--cor-surface-subtle);
 }
 
-.regua-trilha-envoltoria {
+/* Fita métrica deslizante */
+.fita-janela {
+  position: relative;
   flex: 1;
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-}
-
-.regua-input {
-  width: 100%;
-  height: 12px;
-  accent-color: var(--cor-primary);
+  height: 78px;
+  overflow: hidden;
+  border-radius: var(--raio-md);
+  border: 2px solid var(--cor-border);
+  background: linear-gradient(
+    180deg,
+    var(--cor-surface-card) 0%,
+    var(--cor-surface-subtle) 100%
+  );
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.regua-input:active {
+.fita-janela::before,
+.fita-janela::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fita-janela::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--cor-surface-card) 0%, transparent 100%);
+}
+
+.fita-janela::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--cor-surface-card) 0%, transparent 100%);
+}
+
+.fita-janela.arrastando {
   cursor: grabbing;
+  border-color: var(--cor-primary);
+}
+
+.fita-janela:focus-visible {
+  outline: 3px solid var(--cor-primary);
+  outline-offset: 2px;
+}
+
+.fita-ponteiro {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fita-ponteiro-seta {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--cor-primary);
+}
+
+.fita-ponteiro-linha {
+  width: 3px;
+  flex: 1;
+  background-color: var(--cor-primary);
+  border-radius: var(--raio-full);
+}
+
+.fita-faixa {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.fita-marca {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fita-traco {
+  display: block;
+  width: 2px;
+  border-radius: 0 0 2px 2px;
+  background-color: var(--cor-on-surface-muted);
+  opacity: 0.55;
+}
+
+.fita-marca-menor .fita-traco {
+  height: 12px;
+}
+
+.fita-marca-media .fita-traco {
+  height: 20px;
+  opacity: 0.78;
+}
+
+.fita-marca-principal .fita-traco {
+  height: 28px;
+  width: 2.5px;
+  background-color: var(--cor-on-surface);
+  opacity: 0.92;
+}
+
+.fita-numero {
+  margin-top: 8px;
+  font-family: var(--fonte-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-on-surface);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-ficha-cabecalho-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-ficha-metadados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-xs);
+}
+
+.modal-ficha-altura-pill {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-mono-sm);
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-primary-tint);
+  color: var(--cor-on-primary-tint);
 }
 
 .regua-dica {

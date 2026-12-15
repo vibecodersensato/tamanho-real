@@ -12,6 +12,8 @@ import {
 import {
   instrucoesJaVistas,
   marcarInstrucoesVistas,
+  salvarSomAtivo,
+  somEstaAtivo,
 } from "../js/armazenamento/preferencias.js";
 
 function criarStorageMemoria(inicial = {}) {
@@ -146,5 +148,26 @@ describe("preferencias", () => {
     const logger = { warn() {} };
     assert.equal(instrucoesJaVistas(storageQuebrado, logger), false);
     assert.equal(marcarInstrucoesVistas(storageQuebrado, logger).ok, false);
+  });
+
+  it("salva preferência de som ligado por padrão e tolera falha do armazenamento", () => {
+    const storage = criarStorageMemoria();
+    assert.equal(somEstaAtivo(storage), true);
+    assert.equal(salvarSomAtivo(false, storage).ok, true);
+    assert.equal(somEstaAtivo(storage), false);
+    assert.equal(salvarSomAtivo(true, storage).ok, true);
+    assert.equal(somEstaAtivo(storage), true);
+
+    const storageQuebrado = {
+      getItem() {
+        throw new Error("SecurityError");
+      },
+      setItem() {
+        throw new Error("SecurityError");
+      },
+    };
+    const logger = { warn() {} };
+    assert.equal(somEstaAtivo(storageQuebrado, logger), true);
+    assert.equal(salvarSomAtivo(false, storageQuebrado, logger).ok, false);
   });
 });

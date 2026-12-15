@@ -61,6 +61,15 @@
 
         <button
           type="button"
+          id="btn-som"
+          class="btn-icone"
+          aria-label="Desligar efeitos sonoros"
+          aria-pressed="true"
+          title="Ligar ou desligar sons"
+        ></button>
+
+        <button
+          type="button"
           id="btn-tema"
           class="btn-icone"
           aria-label="Alternar entre tema claro e escuro"
@@ -101,9 +110,17 @@
                 <strong id="ref-nome" class="etiqueta-nome"></strong>
                 <span id="ref-altura" class="etiqueta-medida"></span>
               </div>
-              <div class="palco-area-desenho">
+              <button
+                type="button"
+                id="btn-ficha-rodada-ref"
+                class="palco-area-desenho palco-clicavel"
+                aria-label="Ver ficha técnica do objeto de referência"
+              >
+                <span class="palco-dica-ficha" aria-hidden="true">
+                  <span data-icone="info"></span> Ficha
+                </span>
                 <div id="silhueta-ref" class="desenho-objeto silhueta"></div>
-              </div>
+              </button>
             </div>
 
             <div class="palco-coluna">
@@ -112,9 +129,17 @@
                 <strong id="alvo-nome" class="etiqueta-nome"></strong>
                 <span id="alvo-palpite-etiqueta" class="etiqueta-medida"></span>
               </div>
-              <div class="palco-area-desenho">
+              <button
+                type="button"
+                id="btn-ficha-rodada-alvo"
+                class="palco-area-desenho palco-clicavel"
+                aria-label="Ver ficha técnica do objeto a estimar (sem altura)"
+              >
+                <span class="palco-dica-ficha" aria-hidden="true">
+                  <span data-icone="info"></span> Ficha
+                </span>
                 <div id="silhueta-alvo" class="desenho-objeto silhueta"></div>
-              </div>
+              </button>
             </div>
           </div>
           <div class="linha-chao" aria-hidden="true"></div>
@@ -123,8 +148,8 @@
         <div class="cartao-destaque bloco-regua">
           <div class="regua-topo">
             <div>
-              <span class="regua-rotulo">Seu palpite de altura</span>
-              <output id="palpite-valor" for="regua-input" class="regua-valor-atual">0,0 cm</output>
+              <span class="regua-rotulo">Seu palpite de altura (marca central)</span>
+              <output id="palpite-valor" for="fita-janela" class="regua-valor-atual">0,0 cm</output>
             </div>
             <div class="regua-limites" aria-hidden="true">
               <span id="regua-min-label"></span>
@@ -142,17 +167,22 @@
               title="Diminuir palpite (Seta esquerda)"
             ></button>
 
-            <div class="regua-trilha-envoltoria">
-              <input
-                type="range"
-                id="regua-input"
-                class="regua-input"
-                min="0"
-                max="1000"
-                step="1"
-                value="500"
-                aria-label="Ajustar altura estimada do segundo objeto"
-              />
+            <div
+              id="fita-janela"
+              class="fita-janela"
+              role="slider"
+              tabindex="0"
+              aria-label="Fita métrica deslizante para estimar a altura do segundo objeto"
+              aria-valuemin="0"
+              aria-valuemax="1000"
+              aria-valuenow="500"
+              aria-valuetext="0,0 cm"
+            >
+              <div class="fita-ponteiro" aria-hidden="true">
+                <span class="fita-ponteiro-seta"></span>
+                <span class="fita-ponteiro-linha"></span>
+              </div>
+              <div id="fita-faixa" class="fita-faixa" aria-hidden="true"></div>
             </div>
 
             <button
@@ -165,7 +195,7 @@
           </div>
 
           <p class="regua-dica">
-            Arraste a régua, use os botões − e + ou as setas do teclado (Shift acelera o ajuste).
+            Arraste a fita métrica para os lados até alinhar a altura na marca do meio, ou use −, + e as setas do teclado. Clique nos objetos para ver a ficha.
           </p>
 
           <button type="button" id="btn-confirmar" class="btn-primario btn-largura-total">
@@ -208,9 +238,17 @@
                   <strong id="rev-ref-nome" class="etiqueta-nome"></strong>
                   <span id="rev-ref-altura" class="etiqueta-medida"></span>
                 </div>
-                <div class="palco-area-desenho">
+                <button
+                  type="button"
+                  id="btn-ficha-rev-ref"
+                  class="palco-area-desenho palco-clicavel"
+                  aria-label="Ver ficha técnica completa do objeto de referência"
+                >
+                  <span class="palco-dica-ficha" aria-hidden="true">
+                    <span data-icone="info"></span> Ficha
+                  </span>
                   <div id="rev-silhueta-ref" class="desenho-objeto silhueta"></div>
-                </div>
+                </button>
               </div>
 
               <div class="palco-coluna">
@@ -219,10 +257,18 @@
                   <strong id="rev-alvo-nome" class="etiqueta-nome"></strong>
                   <span id="rev-alvo-real" class="etiqueta-medida"></span>
                 </div>
-                <div class="palco-area-desenho palco-sobreposto">
+                <button
+                  type="button"
+                  id="btn-ficha-rev-alvo"
+                  class="palco-area-desenho palco-sobreposto palco-clicavel"
+                  aria-label="Ver ficha técnica completa do objeto comparado"
+                >
+                  <span class="palco-dica-ficha" aria-hidden="true">
+                    <span data-icone="info"></span> Ficha
+                  </span>
                   <div id="rev-silhueta-palpite" class="desenho-objeto silhueta silhueta-suave"></div>
                   <div id="rev-gabarito-real" class="desenho-objeto gabarito"></div>
-                </div>
+                </button>
               </div>
             </div>
             <div class="linha-chao" aria-hidden="true"></div>
@@ -353,7 +399,7 @@
         </p>
         <ol class="lista-instrucoes">
           <li><strong>Use o primeiro objeto como referência:</strong> ele aparece na altura real, sobre a mesma linha de chão do segundo objeto.</li>
-          <li><strong>Ajuste a régua para dar seu palpite:</strong> arraste com o dedo ou mouse, use os botões <strong>−</strong> e <strong>+</strong> ou as <strong>setas do teclado</strong>.</li>
+          <li><strong>Ajuste a fita métrica para dar seu palpite:</strong> arraste para os lados até alinhar a medida na marca central, ou use os botões <strong>−</strong> e <strong>+</strong> e as <strong>setas do teclado</strong>. Clique em qualquer objeto para abrir sua ficha técnica.</li>
           <li><strong>Quanto menor a pontuação, melhor:</strong> cada rodada soma a diferença percentual (até o limite de 100,0 pontos) e revela o gabarito verde com a ficha histórica.</li>
         </ol>
       </div>
@@ -389,6 +435,49 @@
           Nenhuma pontuação salva ainda. Complete 10 rodadas para estrear o ranking!
         </p>
         <ol id="lista-ranking-modal" class="lista-ranking"></ol>
+      </div>
+    </dialog>
+
+    <!-- Diálogo: Ficha técnica do objeto -->
+    <dialog id="modal-ficha" class="dialogo" aria-labelledby="modal-ficha-titulo">
+      <div class="dialogo-cabecalho">
+        <div class="modal-ficha-cabecalho-info">
+          <h2 id="modal-ficha-titulo" class="dialogo-titulo"></h2>
+          <div class="modal-ficha-metadados">
+            <span id="modal-ficha-ano" class="ficha-ano"></span>
+            <span id="modal-ficha-altura" class="modal-ficha-altura-pill"></span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-fechar-ficha"
+          class="btn-icone"
+          aria-label="Fechar ficha técnica"
+        >
+          <span data-icone="fechar" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialogo-corpo">
+        <div id="modal-ficha-aviso-oculto" class="alerta alerta-aviso" hidden>
+          <span class="alerta-icone" data-icone="aviso" aria-hidden="true"></span>
+          <p class="alerta-texto">
+            A altura real e a foto ficam ocultas enquanto você estima este objeto.
+          </p>
+        </div>
+
+        <figure id="modal-ficha-foto-bloco" class="ficha-foto-bloco" hidden>
+          <img id="modal-ficha-foto" class="ficha-foto" alt="" loading="lazy" />
+          <figcaption id="modal-ficha-foto-credito" class="ficha-credito"></figcaption>
+        </figure>
+
+        <p id="modal-ficha-descricao" class="ficha-descricao"></p>
+        <p id="modal-ficha-contexto" class="ficha-contexto"></p>
+        <p id="modal-ficha-fonte" class="ficha-fonte"></p>
+      </div>
+      <div class="dialogo-rodape">
+        <button type="button" id="btn-ok-ficha" class="btn-primario btn-largura-total">
+          Fechar ficha
+        </button>
       </div>
     </dialog>
 

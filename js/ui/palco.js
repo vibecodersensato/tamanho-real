@@ -1,7 +1,12 @@
 import { svgConteudoSeguro } from "../colecao/validador-colecao.js";
-import { calcularDimensoesPalcoPx } from "../jogo/escala.js";
+import {
+  calcularDimensoesPalcoPx,
+  curvaEaseInOut,
+  interpolarDimensao,
+} from "../jogo/escala.js";
 
 const cacheSvg = new Map();
+let animacaoRevelacaoId = null;
 
 async function obterTextoSvg(caminhoSvg) {
   if (cacheSvg.has(caminhoSvg)) {
@@ -86,6 +91,19 @@ function aplicarDimensoesElemento(el, dimensao) {
   el.style.width = `${dimensao.larguraPx}px`;
 }
 
+export function cancelarAnimacaoRevelacao() {
+  if (animacaoRevelacaoId !== null && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(animacaoRevelacaoId);
+    animacaoRevelacaoId = null;
+  }
+}
+
+export function capturarDimensoesElemento(el) {
+  const alturaPx = parseFloat(el?.style?.height) || el?.getBoundingClientRect?.().height || 0;
+  const larguraPx = parseFloat(el?.style?.width) || el?.getBoundingClientRect?.().width || 0;
+  return { alturaPx, larguraPx };
+}
+
 export function aplicarEscalaRodada(elRef, elAlvo, alturaRefCm, palpiteCm) {
   const alturaMaxima = obterAlturaMaximaPalcoPx(elRef);
   const larguraMaxima = Math.min(
@@ -112,6 +130,7 @@ export function aplicarEscalaRevelacao(
   palpiteCm,
   realCm,
 ) {
+  cancelarAnimacaoRevelacao();
   const alturaMaxima = obterAlturaMaximaPalcoPx(elRef);
   const larguraMaxima = Math.min(
     obterLarguraMaximaPalcoPx(elRef),
@@ -129,4 +148,85 @@ export function aplicarEscalaRevelacao(
   aplicarDimensoesElemento(elRef, dimRef);
   aplicarDimensoesElemento(elPalpite, dimPalpite);
   aplicarDimensoesElemento(elGabarito, dimReal);
+  elGabarito.style.opacity = "1";
+}
+
+export function animarEscalaRevelacao({
+  elRef,
+  elPalpite,
+  elGabarito,
+  alturaRefCm,
+  palpiteCm,
+  realCm,
+  dimRefInicio,
+  dimAlvoInicio,
+  duracaoMs = 700,
+  aoConcluir,
+}) {
+  cancelarAnimacaoRevelacao();
+
+  const alturaMaxima = obterAlturaMaximaPalcoPx(elRef);
+  const larguraMaxima = Math.min(
+    obterLarguraMaximaPalcoPx(elRef),
+    obterLarguraMaximaPalcoPx(elPalpite),
+  );
+  const proporcaoAlvo = obterProporcaoSvg(elPalpite);
+  const proporcoes = [obterProporcaoSvg(elRef), proporcaoAlvo, proporcaoAlvo];
+  const [dimRefFim, dimPalpiteFim, dimRealFim] = calcularDimensoesPalcoPx(
+    [alturaRefCm, palpiteCm, realCm],
+    proporcoes,
+    alturaMaxima,
+    larguraMaxima,
+    4,
+  );
+
+  const movimentoReduzido =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (
+    movimentoReduzido ||
+    typeof requestAnimationFrame !== "function" ||
+    !dimRefInicio?.alturaPx ||
+    !dimAlvoInicio?.alturaPx
+  ) {
+    aplicarDimensoesElemento(elRef, dimRefFim);
+    aplicarDimensoesElemento(elPalpite, dimPalpiteFim);
+    aplicarDimensoesElemento(elGabarito, dimRealFim);
+    elGabarito.style.opacity = "1";
+    aoConcluir?.();
+    return;
+  }
+
+  aplicarDimensoesElemento(elRef, dimRefInicio);
+  aplicarDimensoesElemento(elPalpite, dimAlvoInicio);
+  aplicarDimensoesElemento(elGabarito, dimAlvoInicio);
+  elGabarito.style.opacity = "0.2";
+
+  const inicioMs = performance.now();
+
+  function quadro(agoraMs) {
+    const progresso = Math.min(1, (agoraMs - inicioMs) / duracaoMs);
+    aplicarDimensoesElemento(elRef, interpolarDimensao(dimRefInicio, dimRefFim, progresso));
+    aplicarDimensoesElemento(
+      elPalpite,
+      interpolarDimensao(dimAlvoInicio, dimPalpiteFim, progresso),
+    );
+    aplicarDimensoesElemento(
+      elGabarito,
+      interpolarDimensao(dimAlvoInicio, dimRealFim, progresso),
+    );
+    elGabarito.style.opacity = String(Math.round((0.2 + 0.8 * curvaEaseInOut(progresso)) * 100) / 100);
+
+    if (progresso < 1) {
+      animacaoRevelacaoId = requestAnimationFrame(quadro);
+    } else {
+      animacaoRevelacaoId = null;
+      elGabarito.style.opacity = "1";
+      aoConcluir?.();
+    }
+  }
+
+  animacaoRevelacaoId = requestAnimationFrame(quadro);
 }
