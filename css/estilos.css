@@ -286,8 +286,7 @@ input {
 
 .desenho-objeto svg {
   height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   display: block;
   overflow: visible;
 }

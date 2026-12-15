@@ -14,7 +14,10 @@ import {
   POSICAO_INICIAL,
   posicaoParaAlturaCm,
 } from "../js/jogo/regua.js";
-import { calcularAlturasPalcoPx } from "../js/jogo/escala.js";
+import {
+  calcularAlturasPalcoPx,
+  calcularDimensoesPalcoPx,
+} from "../js/jogo/escala.js";
 
 describe("formatacao", () => {
   it("formata alturas abaixo de 1 m em centímetros com 1 casa decimal", () => {
@@ -84,5 +87,44 @@ describe("escala", () => {
     const [hMaior, hMenor] = calcularAlturasPalcoPx([1000, 10], 200, 12);
     assert.equal(hMaior, 200);
     assert.equal(hMenor, 12);
+  });
+
+  it("limita a escala pela largura da coluna para objetos largos sem quebrar a proporção", () => {
+    const proporcaoAppleII = 160 / 48;
+    const proporcaoGameBoy = 74 / 120;
+    const larguraColunaPx = 200;
+
+    const [hRef, hPalpite, hReal] = calcularAlturasPalcoPx(
+      [11.4, 11.4, 14.8],
+      240,
+      12,
+      {
+        larguraMaximaPx: larguraColunaPx,
+        proporcoes: [proporcaoAppleII, proporcaoGameBoy, proporcaoGameBoy],
+      },
+    );
+
+    assert.ok(
+      hRef * proporcaoAppleII <= larguraColunaPx + 0.5,
+      `Largura do objeto largo (${(hRef * proporcaoAppleII).toFixed(1)}px) estourou a coluna (${larguraColunaPx}px)`,
+    );
+    assert.equal(hRef, hPalpite);
+    assert.ok(Math.abs(hReal / hPalpite - 14.8 / 11.4) < 0.02);
+  });
+
+  it("calcula altura e largura explícitas fiéis ao viewBox para evitar distorção em contêineres sobrepostos", () => {
+    const proporcaoAppleII = 160 / 48;
+    const proporcaoGameBoy = 74 / 120;
+    const [dimRef, dimPalpite, dimReal] = calcularDimensoesPalcoPx(
+      [11.4, 11.4, 14.8],
+      [proporcaoAppleII, proporcaoGameBoy, proporcaoGameBoy],
+      240,
+      200,
+    );
+
+    assert.equal(dimRef.alturaPx, dimPalpite.alturaPx);
+    assert.ok(dimRef.larguraPx <= 200.5);
+    assert.ok(Math.abs(dimPalpite.larguraPx / dimPalpite.alturaPx - proporcaoGameBoy) < 0.02);
+    assert.ok(Math.abs(dimReal.alturaPx / dimPalpite.alturaPx - 14.8 / 11.4) < 0.02);
   });
 });
