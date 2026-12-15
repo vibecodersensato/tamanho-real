@@ -1,0 +1,19 @@
+{
+  "id": "reliquias-da-tecnologia",
+  "titulo": "Relíquias da Tecnologia",
+  "objetos": [
+    "zuse-z3",
+    "colossus-mark-2",
+    "harvard-mark-i",
+    "eniac",
+    "manchester-baby",
+    "univac-i",
+    "ibm-350-ramac",
+    "pdp-1",
+    "ibm-system-360",
+    "apollo-guidance-computer",
+    "xerox-alto",
+    "pdp-11-70",
+    "cray-1"
+  ]
+}

@@ -1,6 +1,11 @@
 {
   "pacotes": [
     {
+      "id": "reliquias-da-tecnologia",
+      "titulo": "Relíquias da Tecnologia",
+      "pasta": "reliquias-da-tecnologia"
+    },
+    {
       "id": "classicos-da-tecnologia",
       "titulo": "Clássicos da Tecnologia",
       "pasta": "classicos-da-tecnologia"
@@ -9,6 +14,11 @@
       "id": "evolucao-da-tecnologia",
       "titulo": "Evolução da Tecnologia",
       "pasta": "evolucao-da-tecnologia"
+    },
+    {
+      "id": "gadgets-modernos",
+      "titulo": "Gadgets Modernos",
+      "pasta": "gadgets-modernos"
     }
   ]
 }
