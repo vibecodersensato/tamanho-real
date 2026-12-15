@@ -170,9 +170,12 @@ const el = {
   modalFichaAvisoOculto: document.getElementById("modal-ficha-aviso-oculto"),
   modalFichaFotoBloco: document.getElementById("modal-ficha-foto-bloco"),
   modalFichaCarrossel: document.getElementById("modal-ficha-carrossel"),
+  modalFichaTrilha: document.getElementById("modal-ficha-trilha"),
   btnFotoAnterior: document.getElementById("btn-foto-anterior"),
   btnFotoProxima: document.getElementById("btn-foto-proxima"),
+  modalFichaFotoAnt: document.getElementById("modal-ficha-foto-ant"),
   modalFichaFoto: document.getElementById("modal-ficha-foto"),
+  modalFichaFotoProx: document.getElementById("modal-ficha-foto-prox"),
   modalFichaFotoBarra: document.getElementById("modal-ficha-foto-barra"),
   modalFichaFotoPontos: document.getElementById("modal-ficha-foto-pontos"),
   modalFichaFotoContador: document.getElementById("modal-ficha-foto-contador"),
@@ -288,19 +291,40 @@ function aplicarSom(ativo, { persistir = false } = {}) {
   }
 }
 
+let carrosselAnimando = false;
+let timerCarrossel = null;
+
+function posicionarTrilhaCarrossel(deslocamentoPx = 0, animar = false) {
+  el.modalFichaTrilha.classList.toggle("animando", animar);
+  el.modalFichaTrilha.style.transform = `translate3d(calc(-33.333333% + ${deslocamentoPx}px), 0, 0)`;
+}
+
 function renderizarFotoCarrosselFicha() {
+  if (timerCarrossel !== null) {
+    clearTimeout(timerCarrossel);
+    timerCarrossel = null;
+  }
+  carrosselAnimando = false;
+
   const total = fotosFichaAtuais.length;
   if (total === 0) {
     el.modalFichaFoto.removeAttribute("src");
+    el.modalFichaFotoAnt.removeAttribute("src");
+    el.modalFichaFotoProx.removeAttribute("src");
     el.modalFichaFotoBloco.hidden = true;
     return;
   }
 
   indiceFotoFicha = ((indiceFotoFicha % total) + total) % total;
-  const urlAtual = fotosFichaAtuais[indiceFotoFicha];
-  el.modalFichaFoto.src = urlAtual;
+  const idxAnt = (indiceFotoFicha - 1 + total) % total;
+  const idxProx = (indiceFotoFicha + 1) % total;
+
+  el.modalFichaFotoAnt.src = fotosFichaAtuais[idxAnt];
+  el.modalFichaFoto.src = fotosFichaAtuais[indiceFotoFicha];
+  el.modalFichaFotoProx.src = fotosFichaAtuais[idxProx];
   el.modalFichaFoto.alt = `Foto ${indiceFotoFicha + 1} de ${total} — ${nomeObjetoFichaAtual}`;
-  el.modalFichaFoto.style.transform = "translate3d(0, 0, 0)";
+
+  posicionarTrilhaCarrossel(0, false);
   el.modalFichaFotoBloco.hidden = false;
 
   const temVarias = total > 1;
@@ -320,9 +344,46 @@ function renderizarFotoCarrosselFicha() {
 }
 
 function navegarFotoFicha(direcao) {
-  if (fotosFichaAtuais.length <= 1) return;
-  indiceFotoFicha = (indiceFotoFicha + direcao + fotosFichaAtuais.length) % fotosFichaAtuais.length;
-  renderizarFotoCarrosselFicha();
+  if (fotosFichaAtuais.length <= 1 || carrosselAnimando) return;
+
+  const movimentoReduzido =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (movimentoReduzido) {
+    indiceFotoFicha = (indiceFotoFicha + direcao + fotosFichaAtuais.length) % fotosFichaAtuais.length;
+    renderizarFotoCarrosselFicha();
+    return;
+  }
+
+  carrosselAnimando = true;
+  const larguraSlide = el.modalFichaCarrossel.clientWidth || 320;
+  const destinoPx = direcao > 0 ? -larguraSlide : larguraSlide;
+
+  posicionarTrilhaCarrossel(destinoPx, true);
+
+  let concluido = false;
+  const concluir = () => {
+    if (concluido) return;
+    concluido = true;
+    el.modalFichaTrilha.removeEventListener("transitionend", aoTerminar);
+    if (timerCarrossel !== null) {
+      clearTimeout(timerCarrossel);
+      timerCarrossel = null;
+    }
+    indiceFotoFicha = (indiceFotoFicha + direcao + fotosFichaAtuais.length) % fotosFichaAtuais.length;
+    renderizarFotoCarrosselFicha();
+  };
+
+  const aoTerminar = (ev) => {
+    if (ev.target === el.modalFichaTrilha && ev.propertyName === "transform") {
+      concluir();
+    }
+  };
+
+  el.modalFichaTrilha.addEventListener("transitionend", aoTerminar);
+  timerCarrossel = setTimeout(concluir, 360);
 }
 
 function abrirModalFicha(objeto, { ocultarAlturaEFoto = false } = {}) {
@@ -886,11 +947,16 @@ async function inicializar() {
     }
   });
 
-  // Carrossel tátil cíclico de fotos na ficha (sem fechar o modal ao arrastar ou clicar nas setas)
+  // Carrossel tátil cíclico fluido de 3 slides (acompanha o dedo 1:1 sem fechar o modal)
   let swipeFotoAtivo = false;
+  let swipeFotoHorizontal = false;
   let swipeFotoPointerId = null;
   let swipeFotoInicioX = 0;
+  let swipeFotoInicioY = 0;
   let swipeFotoDeltaX = 0;
+  let swipeFotoUltimoX = 0;
+  let swipeFotoUltimoTempoMs = 0;
+  let swipeFotoVel = 0;
 
   el.modalFichaFotoBloco.addEventListener("click", (ev) => {
     if (fotosFichaAtuais.length > 1) {
@@ -909,14 +975,20 @@ async function inicializar() {
   });
 
   el.modalFichaCarrossel.addEventListener("pointerdown", (ev) => {
-    if (fotosFichaAtuais.length <= 1) return;
+    if (fotosFichaAtuais.length <= 1 || carrosselAnimando) return;
     if (ev.target === el.btnFotoAnterior || ev.target === el.btnFotoProxima) return;
     if (ev.button !== 0 && ev.pointerType === "mouse") return;
     swipeFotoAtivo = true;
+    swipeFotoHorizontal = false;
     swipeFotoPointerId = ev.pointerId;
     swipeFotoInicioX = ev.clientX;
+    swipeFotoInicioY = ev.clientY;
+    swipeFotoUltimoX = ev.clientX;
+    swipeFotoUltimoTempoMs = performance.now();
     swipeFotoDeltaX = 0;
-    el.modalFichaFoto.classList.add("arrastando");
+    swipeFotoVel = 0;
+    el.modalFichaCarrossel.classList.add("arrastando");
+    el.modalFichaTrilha.classList.remove("animando");
     try {
       el.modalFichaCarrossel.setPointerCapture(ev.pointerId);
     } catch {
@@ -926,23 +998,62 @@ async function inicializar() {
 
   el.modalFichaCarrossel.addEventListener("pointermove", (ev) => {
     if (!swipeFotoAtivo || ev.pointerId !== swipeFotoPointerId) return;
-    swipeFotoDeltaX = ev.clientX - swipeFotoInicioX;
-    const deslocamentoVisual = Math.max(-90, Math.min(90, swipeFotoDeltaX * 0.55));
-    el.modalFichaFoto.style.transform = `translate3d(${deslocamentoVisual}px, 0, 0)`;
+    const dx = ev.clientX - swipeFotoInicioX;
+    const dy = ev.clientY - swipeFotoInicioY;
+
+    if (!swipeFotoHorizontal) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+        // Gesto vertical: devolve rolagem para o modal
+        swipeFotoAtivo = false;
+        swipeFotoPointerId = null;
+        el.modalFichaCarrossel.classList.remove("arrastando");
+        return;
+      }
+      swipeFotoHorizontal = true;
+    }
+
+    const agora = performance.now();
+    const dt = Math.max(1, agora - swipeFotoUltimoTempoMs);
+    swipeFotoVel = (ev.clientX - swipeFotoUltimoX) / dt;
+    swipeFotoUltimoX = ev.clientX;
+    swipeFotoUltimoTempoMs = agora;
+    swipeFotoDeltaX = dx;
+
+    const largura = el.modalFichaCarrossel.clientWidth || 320;
+    const limitado = Math.max(-largura, Math.min(largura, dx));
+    posicionarTrilhaCarrossel(limitado, false);
   });
+
+  el.modalFichaCarrossel.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (swipeFotoAtivo && swipeFotoHorizontal) {
+        ev.preventDefault();
+      }
+    },
+    { passive: false },
+  );
 
   function finalizarSwipeFoto(ev) {
     if (!swipeFotoAtivo || (ev && ev.pointerId !== swipeFotoPointerId)) return;
     swipeFotoAtivo = false;
     swipeFotoPointerId = null;
-    el.modalFichaFoto.classList.remove("arrastando");
+    el.modalFichaCarrossel.classList.remove("arrastando");
 
-    if (Math.abs(swipeFotoDeltaX) >= 32) {
+    const largura = el.modalFichaCarrossel.clientWidth || 320;
+    const passouDistancia = Math.abs(swipeFotoDeltaX) >= largura * 0.2;
+    const passouVelocidade = Math.abs(swipeFotoVel) >= 0.35 && Math.abs(swipeFotoDeltaX) >= 16;
+
+    if (swipeFotoHorizontal && (passouDistancia || passouVelocidade)) {
       navegarFotoFicha(swipeFotoDeltaX < 0 ? 1 : -1);
     } else {
-      el.modalFichaFoto.style.transform = "translate3d(0, 0, 0)";
+      posicionarTrilhaCarrossel(0, true);
     }
+
+    swipeFotoHorizontal = false;
     swipeFotoDeltaX = 0;
+    swipeFotoVel = 0;
   }
 
   el.modalFichaCarrossel.addEventListener("pointerup", finalizarSwipeFoto);

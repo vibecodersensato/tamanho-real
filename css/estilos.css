@@ -844,31 +844,53 @@ input {
 
 .ficha-foto {
   width: 100%;
-  max-height: 240px;
+  height: 240px;
   object-fit: contain;
   border-radius: var(--raio-md);
   background-color: var(--cor-surface-subtle);
-  border: 1px solid var(--cor-border);
   display: block;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 160ms ease-out;
-}
-
-.ficha-foto.arrastando {
-  transition: none;
+  pointer-events: none;
 }
 
 .ficha-carrossel {
   position: relative;
   overflow: hidden;
   border-radius: var(--raio-md);
+  border: 1px solid var(--cor-border);
+  background-color: var(--cor-surface-subtle);
   touch-action: pan-y;
   cursor: grab;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.ficha-carrossel:active {
+.ficha-carrossel.arrastando {
   cursor: grabbing;
+}
+
+.ficha-carrossel-trilha {
+  display: flex;
+  width: 300%;
+  transform: translate3d(-33.3333%, 0, 0);
+  will-change: transform;
+}
+
+.ficha-carrossel-trilha.animando {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ficha-carrossel-slide {
+  flex: 0 0 33.333333%;
+  width: 33.333333%;
+  min-width: 0;
+  padding: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-carrossel-trilha.animando {
+    transition: none;
+  }
 }
 
 .btn-carrossel {
