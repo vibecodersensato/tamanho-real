@@ -39,49 +39,46 @@ function criarLoggerEspiao() {
 const SVG_VALIDO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
 
 describe("carregador-colecao", () => {
-  it("carrega múltiplos pacotes sem alterar regras e resolve caminhos relativos", async () => {
+  it("carrega múltiplos pacotes autocontidos sem alterar regras e resolve caminhos relativos", async () => {
     const fetchFn = criarFetchEmMemoria({
       "./pacotes/pacotes.json": {
         pacotes: [
-          {
-            id: "p1",
-            titulo: "Pacote 1",
-            arquivo: "p1/objetos.md",
-            pastaSvg: "p1/svg",
-            pastaImagens: "p1/imagens",
-          },
-          {
-            id: "p2",
-            titulo: "Pacote 2",
-            arquivo: "p2/objetos.md",
-            pastaSvg: "p2/svg",
-            pastaImagens: "p2/imagens",
-          },
+          { id: "p1", titulo: "Pacote 1", pasta: "p1" },
+          { id: "p2", titulo: "Pacote 2", pasta: "p2" },
         ],
       },
-      "./pacotes/p1/objetos.md": `## Objeto Um
+      "./pacotes/p1/pacote.json": {
+        id: "p1",
+        titulo: "Pacote 1",
+        objetos: ["objeto-um"],
+      },
+      "./pacotes/p2/pacote.json": {
+        id: "p2",
+        titulo: "Pacote 2",
+        objetos: ["objeto-dois"],
+      },
+      "./pacotes/p1/objeto-um/detalhes.md": `# Objeto Um
 - id: objeto-um
 - altura_cm: 50
 - ano: 1980
 - descricao: Descrição um.
 - contexto: Contexto um.
 - fonte: Fonte um
-- svg: um.svg
-- imagem: objeto-um/01.jpg
+- svg: contorno.svg
+- imagem: imagens/01.jpg
 - credito_imagem: Domínio Público
 `,
-      "./pacotes/p2/objetos.md": `## Objeto Dois
+      "./pacotes/p2/objeto-dois/detalhes.md": `# Objeto Dois
 - id: objeto-dois
 - altura_cm: 120
 - ano: 1990
 - descricao: Descrição dois.
 - contexto: Contexto dois.
 - fonte: Fonte dois
-- svg: dois.svg
 `,
-      "./pacotes/p1/svg/um.svg": SVG_VALIDO,
-      "./pacotes/p2/svg/dois.svg": SVG_VALIDO,
-      "./pacotes/p1/imagens/objeto-um/01.jpg": "binario",
+      "./pacotes/p1/objeto-um/contorno.svg": SVG_VALIDO,
+      "./pacotes/p2/objeto-dois/contorno.svg": SVG_VALIDO,
+      "./pacotes/p1/objeto-um/imagens/01.jpg": "binario",
     });
 
     const logger = criarLoggerEspiao();
@@ -96,10 +93,17 @@ describe("carregador-colecao", () => {
     assert.equal(resultado.erro, null);
     assert.equal(resultado.colecao.length, 2);
     assert.equal(resultado.descartados.length, 0);
-    assert.equal(resultado.colecao[0].caminhoSvg, "./pacotes/p1/svg/um.svg");
+    assert.equal(
+      resultado.colecao[0].caminhoSvg,
+      "./pacotes/p1/objeto-um/contorno.svg",
+    );
     assert.equal(
       resultado.colecao[0].imagemReal,
-      "./pacotes/p1/imagens/objeto-um/01.jpg",
+      "./pacotes/p1/objeto-um/imagens/01.jpg",
+    );
+    assert.equal(
+      resultado.colecao[1].caminhoSvg,
+      "./pacotes/p2/objeto-dois/contorno.svg",
     );
     assert.equal(resultado.colecao[1].imagemReal, null);
     assert.equal(logger.mensagens.length, 0);
@@ -109,27 +113,22 @@ describe("carregador-colecao", () => {
     const fetchFn = criarFetchEmMemoria({
       "./pacotes/pacotes.json": {
         pacotes: [
-          {
-            id: "quebrado",
-            arquivo: "quebrado/nao-existe.md",
-            pastaSvg: "quebrado/svg",
-          },
-          {
-            id: "valido",
-            arquivo: "valido/objetos.md",
-            pastaSvg: "valido/svg",
-          },
+          { id: "quebrado", pasta: "quebrado" },
+          { id: "valido", pasta: "valido" },
         ],
       },
-      "./pacotes/valido/objetos.md": `## Objeto Válido
+      "./pacotes/valido/pacote.json": {
+        id: "valido",
+        objetos: ["objeto-valido"],
+      },
+      "./pacotes/valido/objeto-valido/detalhes.md": `# Objeto Válido
 - altura_cm: 30
 - ano: 1985
 - descricao: Desc.
 - contexto: Contexto.
 - fonte: Museu
-- svg: valido.svg
 `,
-      "./pacotes/valido/svg/valido.svg": SVG_VALIDO,
+      "./pacotes/valido/objeto-valido/contorno.svg": SVG_VALIDO,
     });
 
     const logger = criarLoggerEspiao();
@@ -151,7 +150,7 @@ describe("carregador-colecao", () => {
     assert.ok(logger.mensagens.length >= 1);
   });
 
-  it("valida integralmente a coleção inicial real em disco (20 objetos, SVGs, fotos candidatas e pares <= 10x)", async () => {
+  it("valida integralmente a coleção inicial em pastas autocontidas (20 objetos, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
     const fetchLocal = async (url, opcoes = {}) => {
       const relativo = url.replace(/^\.\//, "");
       const caminhoAbsoluto = join(DIR_APP, relativo);
@@ -184,7 +183,6 @@ describe("carregador-colecao", () => {
     assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
     assert.ok(resultado.colecao.length >= 20);
 
-    // Confirma pasta de imagens candidatas para cada objeto
     for (const obj of resultado.colecao) {
       assert.ok(obj.imagemReal, `Objeto ${obj.id} sem imagemReal selecionada`);
       assert.ok(obj.creditoImagem.length > 0, `Objeto ${obj.id} sem crédito de imagem`);
@@ -192,17 +190,16 @@ describe("carregador-colecao", () => {
         DIR_APP,
         "pacotes",
         "classicos-da-tecnologia",
-        "imagens",
         obj.id,
+        "imagens",
       );
       const arquivos = await readdir(pastaCandidatas);
       assert.ok(
         arquivos.length >= 2,
-        `Objeto ${obj.id} deveria ter fotos candidatas na pasta (encontrados: ${arquivos.length})`,
+        `Objeto ${obj.id} deveria ter fotos candidatas em imagens/ (encontrados: ${arquivos.length})`,
       );
     }
 
-    // Confirma pares válidos com razão <= 10x suficientes para 10 rodadas
     let paresValidos = 0;
     for (let i = 0; i < resultado.colecao.length; i++) {
       for (let j = i + 1; j < resultado.colecao.length; j++) {

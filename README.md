@@ -27,7 +27,7 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
     assets/      Logo oficial do jogo
     js/colecao/  Parser, validador e carregador de pacotes por caminhos relativos
-    pacotes/     Lista de pacotes e pacote inicial com fichas, contornos SVG e fotos candidatas
+    pacotes/     Lista de pacotes e pastas autocontidas por objeto (detalhes.md, contorno.svg e imagens/)
     tests/       Testes automatizados das regras da coleção
 
 ## Como rodar

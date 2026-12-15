@@ -1,6 +1,7 @@
-import { parsearPacoteMarkdown } from "./parser-pacote.js";
+import { parsearDetalhesObjetoMarkdown } from "./parser-pacote.js";
 import {
   caminhoRelativoSeguro,
+  unirCaminhoRelativo,
   validarColecao,
 } from "./validador-colecao.js";
 
@@ -67,53 +68,115 @@ export async function carregarColecao(opcoes = {}) {
 
   for (const entrada of manifesto.pacotes) {
     const pacoteId = String(entrada?.id ?? "").trim() || "sem-id";
-    const arquivo = String(entrada?.arquivo ?? "").trim();
-    const pastaSvg = String(entrada?.pastaSvg ?? "").trim();
-    const pastaImagens = String(entrada?.pastaImagens ?? "").trim();
+    const pastaPacote = String(entrada?.pasta ?? "").trim();
 
-    if (
-      !entrada?.id ||
-      !caminhoRelativoSeguro(arquivo) ||
-      !caminhoRelativoSeguro(pastaSvg) ||
-      (pastaImagens && !caminhoRelativoSeguro(pastaImagens))
-    ) {
-      const motivo = "Metadados do pacote inválidos ou com caminhos inseguros.";
+    if (!entrada?.id || !caminhoRelativoSeguro(pastaPacote)) {
+      const motivo = "Metadados do pacote inválidos ou com caminho inseguro.";
       registrarAviso(logger, `pacote:${pacoteId}`, motivo);
       avisosCarregamento.push({ pacoteId, itemId: null, motivo });
       continue;
     }
 
-    const urlPacote = resolverUrlRelativa(baseUrl, arquivo);
-    let textoMarkdown;
+    const urlIndicePacote = resolverUrlRelativa(
+      baseUrl,
+      unirCaminhoRelativo(pastaPacote, "pacote.json"),
+    );
+    let indicePacote;
 
     try {
-      const resposta = await fetchFn(urlPacote);
+      const resposta = await fetchFn(urlIndicePacote);
       if (!resposta || !resposta.ok) {
         throw new Error(`HTTP ${resposta?.status ?? "desconhecido"}`);
       }
-      textoMarkdown = await resposta.text();
+      indicePacote = await resposta.json();
     } catch (falha) {
-      const motivo = `Não foi possível carregar o arquivo do pacote (${falha instanceof Error ? falha.message : String(falha)}).`;
+      const motivo = `Não foi possível carregar o índice do pacote (${falha instanceof Error ? falha.message : String(falha)}).`;
       registrarAviso(logger, `pacote:${pacoteId}`, motivo);
       avisosCarregamento.push({ pacoteId, itemId: null, motivo });
       continue;
     }
 
-    const parseado = parsearPacoteMarkdown(textoMarkdown, pacoteId);
-    for (const erroParse of parseado.erros) {
-      registrarAviso(logger, `pacote:${pacoteId}`, erroParse.motivo);
-      avisosCarregamento.push(erroParse);
+    if (!indicePacote || !Array.isArray(indicePacote.objetos) || indicePacote.objetos.length === 0) {
+      const motivo = "Índice pacote.json vazio ou sem lista de objetos.";
+      registrarAviso(logger, `pacote:${pacoteId}`, motivo);
+      avisosCarregamento.push({ pacoteId, itemId: null, motivo });
+      continue;
     }
 
-    if (parseado.itens.length > 0) {
+    const resultadosObjetos = await Promise.all(
+      indicePacote.objetos.map(async (pastaObjetoBruta) => {
+        const pastaObj = String(pastaObjetoBruta ?? "").trim();
+        if (!caminhoRelativoSeguro(pastaObj) || pastaObj.includes("/")) {
+          const motivo = `Pasta de objeto inválida no pacote (${pastaObj || "vazia"}).`;
+          registrarAviso(logger, `pacote:${pacoteId}`, motivo);
+          return {
+            item: null,
+            aviso: { pacoteId, itemId: pastaObj || null, motivo },
+          };
+        }
+
+        const caminhoPastaObj = unirCaminhoRelativo(pastaPacote, pastaObj);
+        const urlDetalhes = resolverUrlRelativa(
+          baseUrl,
+          unirCaminhoRelativo(caminhoPastaObj, "detalhes.md"),
+        );
+
+        let textoDetalhes;
+        try {
+          const resposta = await fetchFn(urlDetalhes);
+          if (!resposta || !resposta.ok) {
+            throw new Error(`HTTP ${resposta?.status ?? "desconhecido"}`);
+          }
+          textoDetalhes = await resposta.text();
+        } catch (falha) {
+          const motivo = `Não foi possível carregar detalhes.md (${falha instanceof Error ? falha.message : String(falha)}).`;
+          registrarAviso(logger, `objeto:${pacoteId}/${pastaObj}`, motivo);
+          return {
+            item: null,
+            aviso: { pacoteId, itemId: pastaObj, motivo },
+          };
+        }
+
+        const { item, erro } = parsearDetalhesObjetoMarkdown(
+          textoDetalhes,
+          pacoteId,
+          pastaObj,
+        );
+        if (erro || !item) {
+          const motivo = erro?.motivo || "Erro ao interpretar detalhes.md.";
+          registrarAviso(logger, `objeto:${pacoteId}/${pastaObj}`, motivo);
+          return {
+            item: null,
+            aviso: { pacoteId, itemId: pastaObj, motivo },
+          };
+        }
+
+        return {
+          item: { ...item, pastaObjeto: caminhoPastaObj },
+          aviso: null,
+        };
+      }),
+    );
+
+    const itensPacote = [];
+    for (const res of resultadosObjetos) {
+      if (res.aviso) {
+        avisosCarregamento.push(res.aviso);
+      }
+      if (res.item) {
+        itensPacote.push(res.item);
+      }
+    }
+
+    if (itensPacote.length > 0) {
       entradasPacotes.push({
         pacote: {
           id: pacoteId,
-          titulo: String(entrada.titulo ?? pacoteId).trim(),
-          pastaSvg,
-          pastaImagens,
+          titulo: String(indicePacote.titulo ?? entrada.titulo ?? pacoteId).trim(),
+          pastaSvg: pastaPacote,
+          pastaImagens: pastaPacote,
         },
-        itens: parseado.itens,
+        itens: itensPacote,
       });
     }
   }

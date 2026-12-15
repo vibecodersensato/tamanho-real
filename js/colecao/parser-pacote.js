@@ -55,6 +55,104 @@ export function parsearAlturaCm(valor) {
   return Number.isFinite(numero) && numero > 0 ? numero : null;
 }
 
+function extrairCampos(linhas) {
+  const campos = {};
+  let ultimaChave = null;
+
+  for (const linha of linhas) {
+    const campoMatch = linha.match(/^\s*[-*]\s+([^:]+):\s*(.*)$/);
+    if (campoMatch) {
+      const chaveNormalizada = normalizarTextoChave(campoMatch[1]);
+      const chaveCanonica = MAPA_CHAVES[chaveNormalizada];
+      if (chaveCanonica) {
+        campos[chaveCanonica] = campoMatch[2].trim();
+        ultimaChave = chaveCanonica;
+      } else {
+        ultimaChave = null;
+      }
+      continue;
+    }
+
+    if (ultimaChave && /^\s{2,}\S/.test(linha)) {
+      const trecho = linha.trim();
+      campos[ultimaChave] = campos[ultimaChave]
+        ? `${campos[ultimaChave]} ${trecho}`
+        : trecho;
+    }
+  }
+
+  return campos;
+}
+
+function montarObjetoBruto({ nome, campos, pacoteId, idPadrao = "", svgPadrao = "" }) {
+  return {
+    pacoteId,
+    id: campos.id || idPadrao || gerarIdObjeto(nome),
+    nome,
+    alturaCmBruta: campos.altura_cm ?? "",
+    alturaCm: parsearAlturaCm(campos.altura_cm),
+    ano: campos.ano ?? "",
+    descricao: campos.descricao ?? "",
+    contexto: campos.contexto ?? "",
+    fonte: campos.fonte ?? "",
+    svg: campos.svg || svgPadrao,
+    imagem: campos.imagem ?? "",
+    creditoImagem: campos.credito_imagem ?? "",
+  };
+}
+
+export function parsearDetalhesObjetoMarkdown(
+  textoMarkdown,
+  pacoteId = "desconhecido",
+  pastaObjetoId = "",
+) {
+  if (typeof textoMarkdown !== "string" || !textoMarkdown.trim()) {
+    return {
+      item: null,
+      erro: {
+        pacoteId,
+        itemId: pastaObjetoId || null,
+        motivo: "Arquivo detalhes.md vazio ou ilegível.",
+      },
+    };
+  }
+
+  const linhas = textoMarkdown.replace(/\r\n?/g, "\n").split("\n");
+  let indiceTitulo = -1;
+  let nome = "";
+
+  for (let i = 0; i < linhas.length; i++) {
+    const match = linhas[i].match(/^#{1,2}\s+(.+?)\s*$/);
+    if (match) {
+      indiceTitulo = i;
+      nome = match[1].trim();
+      break;
+    }
+  }
+
+  if (indiceTitulo < 0 || !nome) {
+    return {
+      item: null,
+      erro: {
+        pacoteId,
+        itemId: pastaObjetoId || null,
+        motivo: "Arquivo detalhes.md sem título de objeto (esperado '# Nome').",
+      },
+    };
+  }
+
+  const campos = extrairCampos(linhas.slice(indiceTitulo + 1));
+  const item = montarObjetoBruto({
+    nome,
+    campos,
+    pacoteId,
+    idPadrao: pastaObjetoId,
+    svgPadrao: "contorno.svg",
+  });
+
+  return { item, erro: null };
+}
+
 export function parsearPacoteMarkdown(textoMarkdown, pacoteId = "desconhecido") {
   if (typeof textoMarkdown !== "string" || !textoMarkdown.trim()) {
     return {
@@ -74,64 +172,31 @@ export function parsearPacoteMarkdown(textoMarkdown, pacoteId = "desconhecido") 
   const erros = [];
 
   let atual = null;
-  let ultimaChave = null;
 
   function finalizarAtual() {
     if (!atual) {
       return;
     }
-
-    const idDerivado = atual.campos.id || gerarIdObjeto(atual.nome);
-    itens.push({
-      pacoteId,
-      id: idDerivado,
-      nome: atual.nome,
-      alturaCmBruta: atual.campos.altura_cm ?? "",
-      alturaCm: parsearAlturaCm(atual.campos.altura_cm),
-      ano: atual.campos.ano ?? "",
-      descricao: atual.campos.descricao ?? "",
-      contexto: atual.campos.contexto ?? "",
-      fonte: atual.campos.fonte ?? "",
-      svg: atual.campos.svg ?? "",
-      imagem: atual.campos.imagem ?? "",
-      creditoImagem: atual.campos.credito_imagem ?? "",
-    });
+    const campos = extrairCampos(atual.linhas);
+    itens.push(
+      montarObjetoBruto({
+        nome: atual.nome,
+        campos,
+        pacoteId,
+      }),
+    );
   }
 
   for (const linha of linhas) {
     const tituloMatch = linha.match(/^##\s+(.+?)\s*$/);
     if (tituloMatch) {
       finalizarAtual();
-      atual = {
-        nome: tituloMatch[1].trim(),
-        campos: {},
-      };
-      ultimaChave = null;
+      atual = { nome: tituloMatch[1].trim(), linhas: [] };
       continue;
     }
 
-    if (!atual) {
-      continue;
-    }
-
-    const campoMatch = linha.match(/^\s*[-*]\s+([^:]+):\s*(.*)$/);
-    if (campoMatch) {
-      const chaveNormalizada = normalizarTextoChave(campoMatch[1]);
-      const chaveCanonica = MAPA_CHAVES[chaveNormalizada];
-      if (chaveCanonica) {
-        atual.campos[chaveCanonica] = campoMatch[2].trim();
-        ultimaChave = chaveCanonica;
-      } else {
-        ultimaChave = null;
-      }
-      continue;
-    }
-
-    if (ultimaChave && /^\s{2,}\S/.test(linha)) {
-      const trecho = linha.trim();
-      atual.campos[ultimaChave] = atual.campos[ultimaChave]
-        ? `${atual.campos[ultimaChave]} ${trecho}`
-        : trecho;
+    if (atual) {
+      atual.linhas.push(linha);
     }
   }
 
