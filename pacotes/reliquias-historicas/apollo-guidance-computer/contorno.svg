@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64" role="img" aria-label="Contorno do Apollo Guidance Computer">
+  <path fill="currentColor" fill-rule="evenodd" d="M8 6h104v52H8V6zm10 10v32h22V16H18zm28 0v32h22V16H46zm28 0v32h26V16H74z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M118 6h54v52h-54V6zm8 8v16h16V14h-16zm22 0v16h16V14h-16zm-22 22v14h38V36h-38z"/>
+  <path fill="currentColor" d="M2 58h176v6H2v-6z"/>
+</svg>

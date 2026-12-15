@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 120" role="img" aria-label="Contorno do Colossus Mark 2">
+  <path fill="currentColor" fill-rule="evenodd" d="M6 4h38v112H6V4zm7 10v24h24V14H13zm0 32v24h24V46H13zm0 32v24h24V78H13z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M48 4h38v112H48V4zm7 10v24h24V14H55zm0 32v24h24V46H55zm0 32v24h24V78H55z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M90 4h38v112H90V4zm7 10v24h24V14H97zm0 32v24h24V46H97zm0 32v24h24V78H97z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M134 26h50v90h-50V26zm10 14a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm26 0a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-26 32v28h30V72h-30z"/>
+  <path fill="currentColor" d="M0 115h190v5H0v-5z"/>
+</svg>

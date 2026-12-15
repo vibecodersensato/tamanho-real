@@ -23,13 +23,28 @@ export async function carregarColecao(opcoes = {}) {
     fetchFn = globalThis.fetch,
     logger = console,
     verificarImagens = false,
+    aoProgresso = null,
   } = opcoes;
+
+  let ultimoPercentual = 0;
+  function notificarProgresso(percentual, mensagem, atual = null, total = null) {
+    if (typeof aoProgresso !== "function") return;
+    const limitado = Math.max(ultimoPercentual, Math.min(100, Math.round(percentual)));
+    ultimoPercentual = limitado;
+    try {
+      aoProgresso({ percentual: limitado, mensagem, atual, total });
+    } catch {
+      // Falha no callback visual não interrompe o carregamento
+    }
+  }
 
   if (typeof fetchFn !== "function") {
     const erro = "Função de carregamento indisponível neste ambiente.";
     registrarAviso(logger, "erro-inicial", erro);
     return { ok: false, colecao: [], descartados: [], avisos: [], erro };
   }
+
+  notificarProgresso(5, "Lendo catálogo de pacotes…");
 
   const urlManifesto = resolverUrlRelativa(baseUrl, "pacotes.json");
   let manifesto;
@@ -63,7 +78,7 @@ export async function carregarColecao(opcoes = {}) {
     };
   }
 
-  const entradasPacotes = [];
+  const pacotesComIndice = [];
   const avisosCarregamento = [];
 
   for (const entrada of manifesto.pacotes) {
@@ -103,12 +118,34 @@ export async function carregarColecao(opcoes = {}) {
       continue;
     }
 
+    pacotesComIndice.push({ entrada, pacoteId, pastaPacote, indicePacote });
+  }
+
+  const totalObjetosParaLer = pacotesComIndice.reduce(
+    (acc, p) => acc + p.indicePacote.objetos.length,
+    0,
+  );
+  let detalhesLidos = 0;
+  notificarProgresso(12, "Carregando fichas dos objetos…", 0, totalObjetosParaLer);
+
+  const entradasPacotes = [];
+
+  for (const { entrada, pacoteId, pastaPacote, indicePacote } of pacotesComIndice) {
     const resultadosObjetos = await Promise.all(
       indicePacote.objetos.map(async (pastaObjetoBruta) => {
         const pastaObj = String(pastaObjetoBruta ?? "").trim();
         if (!caminhoRelativoSeguro(pastaObj) || pastaObj.includes("/")) {
           const motivo = `Pasta de objeto inválida no pacote (${pastaObj || "vazia"}).`;
           registrarAviso(logger, `pacote:${pacoteId}`, motivo);
+          detalhesLidos += 1;
+          if (totalObjetosParaLer > 0) {
+            notificarProgresso(
+              12 + (detalhesLidos / totalObjetosParaLer) * 43,
+              `Carregando objetos (${detalhesLidos}/${totalObjetosParaLer})…`,
+              detalhesLidos,
+              totalObjetosParaLer,
+            );
+          }
           return {
             item: null,
             aviso: { pacoteId, itemId: pastaObj || null, motivo },
@@ -131,6 +168,15 @@ export async function carregarColecao(opcoes = {}) {
         } catch (falha) {
           const motivo = `Não foi possível carregar detalhes.md (${falha instanceof Error ? falha.message : String(falha)}).`;
           registrarAviso(logger, `objeto:${pacoteId}/${pastaObj}`, motivo);
+          detalhesLidos += 1;
+          if (totalObjetosParaLer > 0) {
+            notificarProgresso(
+              12 + (detalhesLidos / totalObjetosParaLer) * 43,
+              `Carregando objetos (${detalhesLidos}/${totalObjetosParaLer})…`,
+              detalhesLidos,
+              totalObjetosParaLer,
+            );
+          }
           return {
             item: null,
             aviso: { pacoteId, itemId: pastaObj, motivo },
@@ -142,6 +188,16 @@ export async function carregarColecao(opcoes = {}) {
           pacoteId,
           pastaObj,
         );
+        detalhesLidos += 1;
+        if (totalObjetosParaLer > 0) {
+          notificarProgresso(
+            12 + (detalhesLidos / totalObjetosParaLer) * 43,
+            `Carregando objetos (${detalhesLidos}/${totalObjetosParaLer})…`,
+            detalhesLidos,
+            totalObjetosParaLer,
+          );
+        }
+
         if (erro || !item) {
           const motivo = erro?.motivo || "Erro ao interpretar detalhes.md.";
           registrarAviso(logger, `objeto:${pacoteId}/${pastaObj}`, motivo);
@@ -181,6 +237,12 @@ export async function carregarColecao(opcoes = {}) {
     }
   }
 
+  const totalSvgsParaVerificar = entradasPacotes.reduce(
+    (acc, p) => acc + p.itens.length,
+    0,
+  );
+  let svgsVerificados = 0;
+
   const verificarSvg = async (caminhoSvg) => {
     const urlSvg = resolverUrlRelativa(baseUrl, caminhoSvg);
     try {
@@ -198,6 +260,16 @@ export async function carregarColecao(opcoes = {}) {
         ok: false,
         motivo: `Erro ao ler desenho SVG (${caminhoSvg}): ${falha instanceof Error ? falha.message : String(falha)}.`,
       };
+    } finally {
+      svgsVerificados += 1;
+      if (totalSvgsParaVerificar > 0) {
+        notificarProgresso(
+          55 + (svgsVerificados / totalSvgsParaVerificar) * 43,
+          `Verificando desenhos (${svgsVerificados}/${totalSvgsParaVerificar})…`,
+          svgsVerificados,
+          totalSvgsParaVerificar,
+        );
+      }
     }
   };
 
@@ -273,6 +345,8 @@ export async function carregarColecao(opcoes = {}) {
       quantidade: colecaoResolvida.filter((o) => o.pacoteId === pacote.id).length,
     }))
     .filter((p) => p.quantidade > 0);
+
+  notificarProgresso(100, "Coleção pronta!", colecaoResolvida.length, colecaoResolvida.length);
 
   return {
     ok: true,

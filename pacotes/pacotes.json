@@ -1,14 +1,29 @@
 {
   "pacotes": [
     {
-      "id": "classicos-da-tecnologia",
-      "titulo": "Clássicos da Tecnologia",
-      "pasta": "classicos-da-tecnologia"
+      "id": "antes-do-computador",
+      "titulo": "Antes do Computador",
+      "pasta": "antes-do-computador"
     },
     {
-      "id": "evolucao-da-tecnologia",
-      "titulo": "Evolução da Tecnologia",
-      "pasta": "evolucao-da-tecnologia"
+      "id": "reliquias-historicas",
+      "titulo": "Relíquias Históricas",
+      "pasta": "reliquias-historicas"
+    },
+    {
+      "id": "classicos-de-uma-era",
+      "titulo": "Clássicos de uma Era",
+      "pasta": "classicos-de-uma-era"
+    },
+    {
+      "id": "evolucao-tecnologica",
+      "titulo": "Evolução Tecnológica",
+      "pasta": "evolucao-tecnologica"
+    },
+    {
+      "id": "gadgets-modernos",
+      "titulo": "Gadgets Modernos",
+      "pasta": "gadgets-modernos"
     }
   ]
 }

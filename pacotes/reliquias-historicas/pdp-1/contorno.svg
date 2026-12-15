@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 120" role="img" aria-label="Contorno do DEC PDP-1">
+  <path fill="currentColor" fill-rule="evenodd" d="M6 6h48v110H6V6zm8 12v34h32V18H14zm0 44v42h32V62H14z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M58 6h54v110H58V6zm8 12v22h38V18H66zm0 30v14h38V48H66zm0 24v32h38V72H66z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M118 32h46v84h-46V32zm23 12a16 16 0 1 0 0 32 16 16 0 0 0 0-32z"/>
+  <path fill="currentColor" d="M0 115h170v5H0v-5z"/>
+</svg>

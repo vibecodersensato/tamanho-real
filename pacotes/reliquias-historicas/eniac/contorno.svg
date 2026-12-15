@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 120" role="img" aria-label="Contorno do ENIAC">
+  <path fill="currentColor" fill-rule="evenodd" d="M6 4h54v112H6V4zm8 10v16h38V14H14zm0 24v32h38V38H14zm0 40v28h38V78H14z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M66 4h54v112H66V4zm8 10v16h38V14H74zm0 24v32h38V38H74zm0 40v28h38V78H74z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M126 4h54v112h-54V4zm8 10v16h38V14h-38zm0 24v32h38V38h-38zm0 40v28h38V78h-38z"/>
+  <path fill="currentColor" d="M0 115h186v5H0v-5z"/>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 74" role="img" aria-label="Contorno do Aritmômetro de Thomas">
+  <path fill="currentColor" fill-rule="evenodd" d="M6 20h158v48H6V20zm14 8v10h130V28H20zm4 16v16h8V44H24zm18 0v16h8V44H42zm18 0v16h8V44H60zm18 0v16h8V44H78zm18 0v16h8V44H96zm18 0v16h8V44h-8z"/>
+  <path fill="currentColor" d="M164 38h16V14h8v30h-24v-6zM2 64h166v6H2v-6z"/>
+</svg>

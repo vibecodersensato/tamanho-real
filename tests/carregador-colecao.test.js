@@ -153,7 +153,7 @@ describe("carregador-colecao", () => {
     assert.ok(logger.mensagens.length >= 1);
   });
 
-  it("valida integralmente toda a coleção em pastas autocontidas (40 objetos em 2 pacotes, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
+  it("valida integralmente toda a coleção em pastas autocontidas (71 objetos em 5 pacotes, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
     const fetchLocal = async (url, opcoes = {}) => {
       const relativo = url.replace(/^\.\//, "");
       const caminhoAbsoluto = join(DIR_APP, relativo);
@@ -174,18 +174,37 @@ describe("carregador-colecao", () => {
     };
 
     const logger = criarLoggerEspiao();
+    const eventosProgresso = [];
     const resultado = await carregarColecao({
       baseUrl: "./pacotes",
       fetchFn: fetchLocal,
       logger,
       verificarImagens: true,
+      aoProgresso: (evento) => eventosProgresso.push(evento),
     });
 
     assert.equal(resultado.ok, true, `Erro inesperado: ${resultado.erro}`);
+    assert.ok(eventosProgresso.length >= 4, "Deveria emitir eventos de progresso durante o carregamento");
+    assert.equal(eventosProgresso[eventosProgresso.length - 1].percentual, 100);
+    for (let i = 1; i < eventosProgresso.length; i += 1) {
+      assert.ok(
+        eventosProgresso[i].percentual >= eventosProgresso[i - 1].percentual,
+        "Progresso do carregamento deve ser monotônico crescente",
+      );
+    }
     assert.equal(resultado.descartados.length, 0, JSON.stringify(resultado.descartados));
     assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
-    assert.ok(resultado.colecao.length >= 40, `Esperado >= 40 objetos, encontrados: ${resultado.colecao.length}`);
-    assert.ok(Array.isArray(resultado.pacotes) && resultado.pacotes.length >= 2);
+    assert.ok(resultado.colecao.length >= 71, `Esperado >= 71 objetos, encontrados: ${resultado.colecao.length}`);
+    assert.deepEqual(
+      resultado.pacotes.map((p) => p.id),
+      [
+        "antes-do-computador",
+        "reliquias-historicas",
+        "classicos-de-uma-era",
+        "evolucao-tecnologica",
+        "gadgets-modernos",
+      ],
+    );
 
     for (const obj of resultado.colecao) {
       assert.ok(obj.imagemReal, `Objeto ${obj.id} sem imagemReal selecionada`);

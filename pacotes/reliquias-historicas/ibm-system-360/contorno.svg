@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 120" role="img" aria-label="Contorno do IBM System/360 Modelo 30">
+  <path fill="currentColor" fill-rule="evenodd" d="M6 10h68v106H6V10zm10 12v24h48V22H16zm0 34v46h48V56H16z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M78 44h56v72H78V44zm10 10v16h36V54H88zm0 26v24h36V80H88z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M138 14h46v102h-46V14zm14 14a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm18 0a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-20 32v44h26V60h-26z"/>
+  <path fill="currentColor" d="M0 115h190v5H0v-5z"/>
+</svg>
