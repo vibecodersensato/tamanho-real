@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 122" role="img" aria-label="Contorno do iPad 1ª geração">
-  <rect fill="currentColor" x="0" y="0" width="96" height="122" rx="9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 148" role="img" aria-label="Contorno do iPad original">
+  <path fill="currentColor" fill-rule="evenodd" d="M10 4h96c4 0 6 2 6 6v128c0 4-2 6-6 6H10c-4 0-6-2-6-6V10c0-4 2-6 6-6zm4 12v110h88V16H14zm44 114a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>
 </svg>

@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Contorno do UNIVAC I">
-  <path fill="currentColor" d="M4 0h172a4 4 0 0 1 4 4v108a4 4 0 0 1-4 4h-12v4H16v-4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 120" role="img" aria-label="Contorno do UNIVAC I">
+  <path fill="currentColor" fill-rule="evenodd" d="M6 6h118v110H6V6zm12 14v82h28V20H18zm36 0v82h28V20H54zm36 0v82h24V20H90z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M130 14h54v102h-54V14zm14 14a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm26 0a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-26 36v38h30V64h-30z"/>
+  <path fill="currentColor" d="M0 115h190v5H0v-5z"/>
 </svg>

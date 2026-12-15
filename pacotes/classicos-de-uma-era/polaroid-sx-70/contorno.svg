@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 96" role="img" aria-label="Contorno da câmera Polaroid SX-70 aberta">
-  <path fill="currentColor" d="M44 0h42l12 28 32 42v20a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V70l32-42L44 0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 116" role="img" aria-label="Contorno da Polaroid SX-70">
+  <path fill="currentColor" fill-rule="evenodd" d="M44 4h42l12 24H32L44 4zm14 6v12h14V10H58z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M18 28h94l12 52H6l12-52zm47 10a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm0 8a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M4 82h122v30H4V82zm14 12v6h94v-6H18z"/>
 </svg>

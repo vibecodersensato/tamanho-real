@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" role="img" aria-label="Contorno do Cray-1">
-  <path fill="currentColor" d="M26 0h88l12 10v110h14v40H0v-40h14V10L26 0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 154" role="img" aria-label="Contorno do Cray-1">
+  <path fill="currentColor" fill-rule="evenodd" d="M22 4h86v116H22V4zm10 12v94h12V16H32zm20 0v94h12V16H52zm20 0v94h12V16H72zm20 0v94h8V16h-8z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M4 114h122v36H4v-36zm14 10v16h94v-16H18z"/>
+  <path fill="currentColor" d="M0 148h130v6H0v-6z"/>
 </svg>

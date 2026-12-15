@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 100" role="img" aria-label="Contorno do HomePod mini">
-  <path fill="currentColor" d="M26 4h64c16 12 24 28 24 46 0 22-12 40-28 50H30C14 90 2 72 2 50 2 32 10 16 26 4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 102" role="img" aria-label="Contorno do HomePod mini">
+  <path fill="currentColor" fill-rule="evenodd" d="M26 4h64c16 12 24 28 24 46 0 22-12 40-28 48H30C14 90 2 72 2 50 2 32 10 16 26 4zm8 8v8h48v-8H34zm-10 22h68v6H24v-6zm-4 18h76v6H20v-6zm6 18h64v6H26v-6z"/>
 </svg>

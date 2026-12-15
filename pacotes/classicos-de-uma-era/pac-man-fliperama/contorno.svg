@@ -1,3 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 150" role="img" aria-label="Contorno do fliperama Pac-Man">
-  <path fill="currentColor" d="M10 0h64l6 18-8 14v24l12 16v14l-10 4v60H10V90L0 86V72l12-16V32L4 18 10 0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 170" role="img" aria-label="Contorno do Fliperama Pac-Man">
+  <path fill="currentColor" fill-rule="evenodd" d="M14 4h74l4 24-10 8v44l14 14v12l-10 6v54H12V64l-6-10 8-50zm10 10v14h54V14H24zm0 26v38h52V40H24zm10 68v40h34v-40H34z"/>
+  <path fill="currentColor" d="M46 82h6v10h-6z"/>
 </svg>

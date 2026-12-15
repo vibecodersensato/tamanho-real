@@ -1,3 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 142" role="img" aria-label="Contorno do Apple II completo com teclado, drives e monitor empilhados">
-  <path fill="currentColor" d="M8 0h104a4 4 0 0 1 4 4v74a4 4 0 0 1-4 4h-2v25h5l5 15v16a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-16l5-15h5V82H8a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" role="img" aria-label="Contorno do Apple II">
+  <path fill="currentColor" fill-rule="evenodd" d="M36 4h108v64H36V4zm12 10v44h84V14H48z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M26 70h60v22H26V70zm10 8v5h40v-5H36z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M94 70h60v22H94V70zm10 8v5h40v-5h-40z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M6 94h168l4 42H2l4-42zm14 12v8h140v-8H20zm0 14v8h140v-8H20z"/>
 </svg>

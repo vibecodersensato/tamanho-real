@@ -1,3 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-label="Contorno do Zuse Z3">
-  <path fill="currentColor" d="M8 6h50v114H8V6zm58 0h50v114H66V6zm58 14h48v100h-48V20zM0 116h180v4H0v-4z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M6 6h50v110H6V6zm8 10v16h34V16H14zm0 24v16h34V40H14zm0 24v16h34V64H14zm0 24v18h34V88H14z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M64 6h50v110H64V6zm8 10v16h34V16H72zm0 24v16h34V40H72zm0 24v16h34V64H72zm0 24v18h34V88H72z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M122 20h52v96h-52V20zm10 12v22h32V32h-32zm0 32v20h32V64h-32z"/>
+  <path fill="currentColor" d="M0 115h180v5H0v-5z"/>
 </svg>
