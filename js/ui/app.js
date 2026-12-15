@@ -982,9 +982,12 @@ function sincronizarEstadoTelaPacotes() {
     el.alertaErroPacotes.hidden = false;
     el.btnIniciarComPacotes.disabled = true;
   } else {
-    const rotuloColecao = marcados.length === 1 ? "coleção selecionada" : "coleções selecionadas";
+    const rotuloColecao =
+      marcados.length === 1
+        ? `1 coleção selecionada (de ${totalPacotes})`
+        : `${marcados.length} de ${totalPacotes} coleções selecionadas`;
     const rotuloObjeto = objetosSelecionados === 1 ? "objeto" : "objetos";
-    el.pacotesResumoSelecao.textContent = `${marcados.length} de ${totalPacotes} ${rotuloColecao} · ${objetosSelecionados} ${rotuloObjeto} no sorteio`;
+    el.pacotesResumoSelecao.textContent = `${rotuloColecao} · ${objetosSelecionados} ${rotuloObjeto} no sorteio`;
     el.alertaErroPacotes.hidden = true;
     el.erroPacotes.textContent = "";
     el.btnIniciarComPacotes.disabled = false;
