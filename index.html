@@ -116,6 +116,68 @@
         </button>
       </section>
 
+      <!-- Tela: Seleção de coleções -->
+      <section
+        id="tela-pacotes"
+        class="secao-empilhada tela-pacotes"
+        hidden
+        aria-labelledby="titulo-tela-pacotes"
+      >
+        <div id="alerta-reinicio-pacotes" class="alerta alerta-info" role="status" hidden>
+          <span class="alerta-icone" data-icone="info" aria-hidden="true"></span>
+          <p class="alerta-texto">
+            Você tem uma partida em andamento. Escolha as coleções abaixo para começar do zero — o progresso atual só será descartado se você iniciar uma nova partida.
+          </p>
+        </div>
+
+        <div class="cartao-palco pacotes-hero">
+          <div class="pacotes-hero-topo">
+            <div class="pacotes-hero-texto">
+              <span id="pacotes-etiqueta-modo" class="pacotes-etiqueta-modo">Nova partida</span>
+              <h2 id="titulo-tela-pacotes" class="pacotes-titulo">Escolha as coleções</h2>
+              <p class="pacotes-subtitulo">
+                Selecione uma ou mais coleções para sortear as 10 rodadas de comparação.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="btn-pacotes-todos"
+              class="btn-todos-pacotes ativo"
+              aria-pressed="true"
+            >
+              <span class="btn-todos-icone" data-icone="check" aria-hidden="true"></span>
+              <span>Todos os pacotes</span>
+              <span id="pacotes-total-objetos" class="btn-todos-qtd"></span>
+            </button>
+          </div>
+
+          <div
+            id="lista-pacotes-selecao"
+            class="pacotes-grade"
+            role="group"
+            aria-label="Coleções disponíveis para a partida"
+          ></div>
+
+          <div id="alerta-erro-pacotes" class="alerta alerta-erro" role="alert" hidden>
+            <span class="alerta-icone" data-icone="erro" aria-hidden="true"></span>
+            <p id="erro-pacotes" class="alerta-texto"></p>
+          </div>
+
+          <div class="pacotes-rodape">
+            <p id="pacotes-resumo-selecao" class="pacotes-resumo-selecao" aria-live="polite"></p>
+            <div class="pacotes-acoes">
+              <button type="button" id="btn-voltar-partida" class="btn-secundario" hidden>
+                Voltar à partida
+              </button>
+              <button type="button" id="btn-iniciar-com-pacotes" class="btn-primario btn-comecar-pacotes">
+                Começar partida
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Tela: Rodada (estimativa e revelação no mesmo palco) -->
       <section id="tela-rodada" class="secao-empilhada" hidden aria-label="Rodada de estimativa">
         <div id="alerta-limite" class="alerta alerta-aviso" role="status" aria-live="polite" hidden>
@@ -509,39 +571,6 @@
           Começar do zero
         </button>
       </div>
-    </dialog>
-
-    <!-- Diálogo: Escolher pacotes para a partida -->
-    <dialog id="modal-pacotes" class="dialogo" aria-labelledby="titulo-modal-pacotes">
-      <div class="dialogo-cabecalho">
-        <h2 id="titulo-modal-pacotes" class="dialogo-titulo">Escolha os pacotes da partida</h2>
-      </div>
-      <form id="form-pacotes" class="dialogo-corpo" novalidate>
-        <p class="texto-suave">
-          Selecione um ou mais pacotes para participar das 10 rodadas, ou jogue com todos.
-        </p>
-
-        <label class="pacote-opcao pacote-opcao-todos">
-          <input type="checkbox" id="chk-pacotes-todos" class="pacote-checkbox" checked />
-          <span class="pacote-opcao-info">
-            <strong class="pacote-opcao-titulo">Todos os pacotes</strong>
-            <span id="pacotes-total-objetos" class="pacote-opcao-qtd"></span>
-          </span>
-        </label>
-
-        <div id="lista-pacotes-selecao" class="lista-pacotes-selecao" role="group" aria-label="Pacotes disponíveis"></div>
-
-        <p id="erro-pacotes" class="texto-erro" role="alert" hidden></p>
-
-        <div id="acoes-modal-pacotes" class="dialogo-rodape">
-          <button type="button" id="btn-cancelar-pacotes" class="btn-secundario" hidden>
-            Cancelar
-          </button>
-          <button type="submit" id="btn-iniciar-com-pacotes" class="btn-primario btn-largura-total">
-            Começar partida
-          </button>
-        </div>
-      </form>
     </dialog>
 
     <script type="module" src="./js/ui/app.js"></script>
