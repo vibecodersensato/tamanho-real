@@ -1,0 +1,219 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { carregarColecao } from "../js/colecao/carregador-colecao.js";
+
+const DIR_ATUAL = fileURLToPath(new URL(".", import.meta.url));
+const DIR_APP = resolve(DIR_ATUAL, "..");
+
+function criarFetchEmMemoria(mapa) {
+  return async (url, opcoes = {}) => {
+    if (!(url in mapa)) {
+      return { ok: false, status: 404, text: async () => "", json: async () => null };
+    }
+    const valor = mapa[url];
+    if (opcoes.method === "HEAD") {
+      return { ok: true, status: 200 };
+    }
+    return {
+      ok: true,
+      status: 200,
+      text: async () => (typeof valor === "string" ? valor : JSON.stringify(valor)),
+      json: async () => (typeof valor === "string" ? JSON.parse(valor) : valor),
+    };
+  };
+}
+
+function criarLoggerEspiao() {
+  const mensagens = [];
+  return {
+    mensagens,
+    warn(msg) {
+      mensagens.push(String(msg));
+    },
+  };
+}
+
+const SVG_VALIDO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+
+describe("carregador-colecao", () => {
+  it("carrega múltiplos pacotes sem alterar regras e resolve caminhos relativos", async () => {
+    const fetchFn = criarFetchEmMemoria({
+      "./pacotes/pacotes.json": {
+        pacotes: [
+          {
+            id: "p1",
+            titulo: "Pacote 1",
+            arquivo: "p1/objetos.md",
+            pastaSvg: "p1/svg",
+            pastaImagens: "p1/imagens",
+          },
+          {
+            id: "p2",
+            titulo: "Pacote 2",
+            arquivo: "p2/objetos.md",
+            pastaSvg: "p2/svg",
+            pastaImagens: "p2/imagens",
+          },
+        ],
+      },
+      "./pacotes/p1/objetos.md": `## Objeto Um
+- id: objeto-um
+- altura_cm: 50
+- ano: 1980
+- descricao: Descrição um.
+- contexto: Contexto um.
+- fonte: Fonte um
+- svg: um.svg
+- imagem: objeto-um/01.jpg
+- credito_imagem: Domínio Público
+`,
+      "./pacotes/p2/objetos.md": `## Objeto Dois
+- id: objeto-dois
+- altura_cm: 120
+- ano: 1990
+- descricao: Descrição dois.
+- contexto: Contexto dois.
+- fonte: Fonte dois
+- svg: dois.svg
+`,
+      "./pacotes/p1/svg/um.svg": SVG_VALIDO,
+      "./pacotes/p2/svg/dois.svg": SVG_VALIDO,
+      "./pacotes/p1/imagens/objeto-um/01.jpg": "binario",
+    });
+
+    const logger = criarLoggerEspiao();
+    const resultado = await carregarColecao({
+      baseUrl: "./pacotes",
+      fetchFn,
+      logger,
+      verificarImagens: true,
+    });
+
+    assert.equal(resultado.ok, true);
+    assert.equal(resultado.erro, null);
+    assert.equal(resultado.colecao.length, 2);
+    assert.equal(resultado.descartados.length, 0);
+    assert.equal(resultado.colecao[0].caminhoSvg, "./pacotes/p1/svg/um.svg");
+    assert.equal(
+      resultado.colecao[0].imagemReal,
+      "./pacotes/p1/imagens/objeto-um/01.jpg",
+    );
+    assert.equal(resultado.colecao[1].imagemReal, null);
+    assert.equal(logger.mensagens.length, 0);
+  });
+
+  it("ignora pacote 404 ou malformado registrando aviso e carrega os demais pacotes válidos", async () => {
+    const fetchFn = criarFetchEmMemoria({
+      "./pacotes/pacotes.json": {
+        pacotes: [
+          {
+            id: "quebrado",
+            arquivo: "quebrado/nao-existe.md",
+            pastaSvg: "quebrado/svg",
+          },
+          {
+            id: "valido",
+            arquivo: "valido/objetos.md",
+            pastaSvg: "valido/svg",
+          },
+        ],
+      },
+      "./pacotes/valido/objetos.md": `## Objeto Válido
+- altura_cm: 30
+- ano: 1985
+- descricao: Desc.
+- contexto: Contexto.
+- fonte: Museu
+- svg: valido.svg
+`,
+      "./pacotes/valido/svg/valido.svg": SVG_VALIDO,
+    });
+
+    const logger = criarLoggerEspiao();
+    const resultado = await carregarColecao({ fetchFn, logger });
+
+    assert.equal(resultado.ok, true);
+    assert.equal(resultado.colecao.length, 1);
+    assert.ok(logger.mensagens.some((m) => m.includes("quebrado")));
+  });
+
+  it("retorna erro claro quando a lista de pacotes está indisponível", async () => {
+    const fetchFn = criarFetchEmMemoria({});
+    const logger = criarLoggerEspiao();
+
+    const resultado = await carregarColecao({ fetchFn, logger });
+    assert.equal(resultado.ok, false);
+    assert.equal(resultado.colecao.length, 0);
+    assert.ok(typeof resultado.erro === "string" && resultado.erro.length > 10);
+    assert.ok(logger.mensagens.length >= 1);
+  });
+
+  it("valida integralmente a coleção inicial real em disco (20 objetos, SVGs, fotos candidatas e pares <= 10x)", async () => {
+    const fetchLocal = async (url, opcoes = {}) => {
+      const relativo = url.replace(/^\.\//, "");
+      const caminhoAbsoluto = join(DIR_APP, relativo);
+      try {
+        const conteudo = await readFile(caminhoAbsoluto);
+        if (opcoes.method === "HEAD") {
+          return { ok: true, status: 200 };
+        }
+        return {
+          ok: true,
+          status: 200,
+          text: async () => conteudo.toString("utf8"),
+          json: async () => JSON.parse(conteudo.toString("utf8")),
+        };
+      } catch {
+        return { ok: false, status: 404, text: async () => "", json: async () => null };
+      }
+    };
+
+    const logger = criarLoggerEspiao();
+    const resultado = await carregarColecao({
+      baseUrl: "./pacotes",
+      fetchFn: fetchLocal,
+      logger,
+      verificarImagens: true,
+    });
+
+    assert.equal(resultado.ok, true, `Erro inesperado: ${resultado.erro}`);
+    assert.equal(resultado.descartados.length, 0, JSON.stringify(resultado.descartados));
+    assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
+    assert.ok(resultado.colecao.length >= 20);
+
+    // Confirma pasta de imagens candidatas para cada objeto
+    for (const obj of resultado.colecao) {
+      assert.ok(obj.imagemReal, `Objeto ${obj.id} sem imagemReal selecionada`);
+      assert.ok(obj.creditoImagem.length > 0, `Objeto ${obj.id} sem crédito de imagem`);
+      const pastaCandidatas = join(
+        DIR_APP,
+        "pacotes",
+        "classicos-da-tecnologia",
+        "imagens",
+        obj.id,
+      );
+      const arquivos = await readdir(pastaCandidatas);
+      assert.ok(
+        arquivos.length >= 2,
+        `Objeto ${obj.id} deveria ter fotos candidatas na pasta (encontrados: ${arquivos.length})`,
+      );
+    }
+
+    // Confirma pares válidos com razão <= 10x suficientes para 10 rodadas
+    let paresValidos = 0;
+    for (let i = 0; i < resultado.colecao.length; i++) {
+      for (let j = i + 1; j < resultado.colecao.length; j++) {
+        const a = resultado.colecao[i].alturaCm;
+        const b = resultado.colecao[j].alturaCm;
+        const razao = Math.max(a, b) / Math.min(a, b);
+        if (razao <= 10) {
+          paresValidos++;
+        }
+      }
+    }
+    assert.ok(paresValidos >= 10, `Pares válidos insuficientes: ${paresValidos}`);
+  });
+});
