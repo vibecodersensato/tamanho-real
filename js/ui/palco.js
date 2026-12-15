@@ -1,5 +1,5 @@
 import { svgConteudoSeguro } from "../colecao/validador-colecao.js";
-import { calcularAlturasPalcoPx } from "../jogo/escala.js";
+import { calcularDimensoesPalcoPx } from "../jogo/escala.js";
 
 const cacheSvg = new Map();
 
@@ -59,15 +59,49 @@ export function obterAlturaMaximaPalcoPx(container) {
   return Math.max(120, Math.round(alturaArea * 0.92));
 }
 
+export function obterLarguraMaximaPalcoPx(container) {
+  const area = container?.parentElement;
+  if (!area) {
+    return 240;
+  }
+  const larguraArea = area.clientWidth || 240;
+  return Math.max(80, Math.floor(larguraArea * 0.96));
+}
+
+export function obterProporcaoSvg(container) {
+  const svg = container?.querySelector("svg");
+  const viewBox = svg?.getAttribute("viewBox");
+  if (!viewBox) {
+    return 1;
+  }
+  const partes = viewBox.trim().split(/[\s,]+/).map(Number);
+  if (partes.length === 4 && Number.isFinite(partes[2]) && Number.isFinite(partes[3]) && partes[2] > 0 && partes[3] > 0) {
+    return partes[2] / partes[3];
+  }
+  return 1;
+}
+
+function aplicarDimensoesElemento(el, dimensao) {
+  el.style.height = `${dimensao.alturaPx}px`;
+  el.style.width = `${dimensao.larguraPx}px`;
+}
+
 export function aplicarEscalaRodada(elRef, elAlvo, alturaRefCm, palpiteCm) {
   const alturaMaxima = obterAlturaMaximaPalcoPx(elRef);
-  const [pxRef, pxAlvo] = calcularAlturasPalcoPx(
-    [alturaRefCm, palpiteCm],
-    alturaMaxima,
-    12,
+  const larguraMaxima = Math.min(
+    obterLarguraMaximaPalcoPx(elRef),
+    obterLarguraMaximaPalcoPx(elAlvo),
   );
-  elRef.style.height = `${pxRef}px`;
-  elAlvo.style.height = `${pxAlvo}px`;
+  const proporcoes = [obterProporcaoSvg(elRef), obterProporcaoSvg(elAlvo)];
+  const [dimRef, dimAlvo] = calcularDimensoesPalcoPx(
+    [alturaRefCm, palpiteCm],
+    proporcoes,
+    alturaMaxima,
+    larguraMaxima,
+    4,
+  );
+  aplicarDimensoesElemento(elRef, dimRef);
+  aplicarDimensoesElemento(elAlvo, dimAlvo);
 }
 
 export function aplicarEscalaRevelacao(
@@ -79,12 +113,20 @@ export function aplicarEscalaRevelacao(
   realCm,
 ) {
   const alturaMaxima = obterAlturaMaximaPalcoPx(elRef);
-  const [pxRef, pxPalpite, pxReal] = calcularAlturasPalcoPx(
-    [alturaRefCm, palpiteCm, realCm],
-    alturaMaxima,
-    12,
+  const larguraMaxima = Math.min(
+    obterLarguraMaximaPalcoPx(elRef),
+    obterLarguraMaximaPalcoPx(elPalpite),
   );
-  elRef.style.height = `${pxRef}px`;
-  elPalpite.style.height = `${pxPalpite}px`;
-  elGabarito.style.height = `${pxReal}px`;
+  const proporcaoAlvo = obterProporcaoSvg(elPalpite);
+  const proporcoes = [obterProporcaoSvg(elRef), proporcaoAlvo, proporcaoAlvo];
+  const [dimRef, dimPalpite, dimReal] = calcularDimensoesPalcoPx(
+    [alturaRefCm, palpiteCm, realCm],
+    proporcoes,
+    alturaMaxima,
+    larguraMaxima,
+    4,
+  );
+  aplicarDimensoesElemento(elRef, dimRef);
+  aplicarDimensoesElemento(elPalpite, dimPalpite);
+  aplicarDimensoesElemento(elGabarito, dimReal);
 }
