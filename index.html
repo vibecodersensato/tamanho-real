@@ -41,6 +41,26 @@
 
         <button
           type="button"
+          id="btn-como-jogar"
+          class="btn-cabecalho"
+          aria-label="Abrir instruções de como jogar"
+        >
+          <span data-icone="ajuda" aria-hidden="true"></span>
+          <span class="btn-cabecalho-texto">Como jogar</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-ranking"
+          class="btn-cabecalho"
+          aria-label="Ver ranking local das 10 melhores pontuações"
+        >
+          <span data-icone="trofeu" aria-hidden="true"></span>
+          <span class="btn-cabecalho-texto">Ranking</span>
+        </button>
+
+        <button
+          type="button"
           id="btn-tema"
           class="btn-icone"
           aria-label="Alternar entre tema claro e escuro"
@@ -265,12 +285,112 @@
           </button>
         </div>
 
+        <div id="bloco-apelido" class="cartao-destaque bloco-apelido" hidden>
+          <h3 class="apelido-titulo">Você entrou no Top 10 deste aparelho!</h3>
+          <p class="apelido-subtitulo">
+            Digite seu apelido (1 a 10 letras, sem espaços, números ou símbolos) para salvar sua pontuação.
+          </p>
+          <form id="form-apelido" class="form-apelido" novalidate>
+            <div class="form-apelido-linha">
+              <label for="input-apelido" class="sr-only">Apelido para o ranking</label>
+              <input
+                type="text"
+                id="input-apelido"
+                class="campo-texto"
+                maxlength="10"
+                autocomplete="off"
+                placeholder="Ex.: Ana ou João"
+              />
+              <button type="submit" id="btn-salvar-apelido" class="btn-primario">
+                Salvar no ranking
+              </button>
+            </div>
+            <p id="erro-apelido" class="texto-erro" role="alert" hidden></p>
+          </form>
+        </div>
+
+        <div id="alerta-ranking-erro" class="alerta alerta-erro" role="alert" hidden>
+          <span class="alerta-icone" data-icone="erro" aria-hidden="true"></span>
+          <p id="texto-ranking-erro" class="alerta-texto"></p>
+        </div>
+
+        <div class="cartao-palco">
+          <div class="ranking-cabecalho">
+            <h3 class="lista-rodadas-titulo">Ranking local (Top 10)</h3>
+            <p class="aviso-local">
+              Salvo apenas neste aparelho — some se os dados do navegador forem limpos.
+            </p>
+          </div>
+          <p id="ranking-fim-vazio" class="texto-suave" hidden>
+            Nenhuma pontuação salva ainda. Conclua uma partida para estrear o ranking!
+          </p>
+          <ol id="lista-ranking-fim" class="lista-ranking"></ol>
+        </div>
+
         <div class="cartao-palco">
           <h3 class="lista-rodadas-titulo">Resumo das 10 rodadas</h3>
           <ol id="lista-resumo-rodadas" class="lista-rodadas"></ol>
         </div>
       </section>
     </main>
+
+    <!-- Diálogo: Como jogar -->
+    <dialog id="modal-instrucoes" class="dialogo" aria-labelledby="titulo-instrucoes">
+      <div class="dialogo-cabecalho">
+        <h2 id="titulo-instrucoes" class="dialogo-titulo">Como jogar</h2>
+        <button
+          type="button"
+          id="btn-fechar-instrucoes"
+          class="btn-icone"
+          aria-label="Fechar instruções"
+        >
+          <span data-icone="fechar" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialogo-corpo">
+        <p>
+          Descubra o tamanho real de máquinas e dispositivos que marcaram a história da tecnologia em <strong>10 rodadas</strong>, sem cronômetro:
+        </p>
+        <ol class="lista-instrucoes">
+          <li><strong>Use o primeiro objeto como referência:</strong> ele aparece na altura real, sobre a mesma linha de chão do segundo objeto.</li>
+          <li><strong>Ajuste a régua para dar seu palpite:</strong> arraste com o dedo ou mouse, use os botões <strong>−</strong> e <strong>+</strong> ou as <strong>setas do teclado</strong>.</li>
+          <li><strong>Quanto menor a pontuação, melhor:</strong> cada rodada soma a diferença percentual (até o limite de 100,0 pontos) e revela o gabarito verde com a ficha histórica.</li>
+        </ol>
+      </div>
+      <div class="dialogo-rodape">
+        <button type="button" id="btn-entendi-instrucoes" class="btn-primario btn-largura-total">
+          Entendi, vamos jogar!
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Diálogo: Ranking local -->
+    <dialog id="modal-ranking" class="dialogo" aria-labelledby="titulo-modal-ranking">
+      <div class="dialogo-cabecalho">
+        <h2 id="titulo-modal-ranking" class="dialogo-titulo">Ranking local (Top 10)</h2>
+        <button
+          type="button"
+          id="btn-fechar-ranking"
+          class="btn-icone"
+          aria-label="Fechar ranking"
+        >
+          <span data-icone="fechar" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialogo-corpo">
+        <p class="aviso-local">
+          O ranking fica salvo apenas neste aparelho — quanto menor a pontuação, melhor.
+        </p>
+        <div id="alerta-modal-ranking-erro" class="alerta alerta-erro" role="alert" hidden>
+          <span class="alerta-icone" data-icone="erro" aria-hidden="true"></span>
+          <p id="texto-modal-ranking-erro" class="alerta-texto"></p>
+        </div>
+        <p id="ranking-modal-vazio" class="texto-suave" hidden>
+          Nenhuma pontuação salva ainda. Complete 10 rodadas para estrear o ranking!
+        </p>
+        <ol id="lista-ranking-modal" class="lista-ranking"></ol>
+      </div>
+    </dialog>
 
     <script type="module" src="./js/ui/app.js"></script>
   </body>

@@ -1,5 +1,17 @@
 import { carregarColecao } from "../colecao/carregador-colecao.js";
 import {
+  instrucoesJaVistas,
+  marcarInstrucoesVistas,
+} from "../armazenamento/preferencias.js";
+import {
+  formatarDataBr,
+  inserirNoRanking,
+  lerRankingLocal,
+  qualificaParaRanking,
+  salvarRankingLocal,
+  validarApelido,
+} from "../armazenamento/ranking.js";
+import {
   formatarAltura,
   formatarPercentual,
   formatarPontos,
@@ -33,6 +45,9 @@ const estado = {
   indiceRodada: 0,
   posicaoRegua: POSICAO_INICIAL,
   pontuacaoTotal: 0,
+  rankingSalvoNestaPartida: false,
+  posicaoDestacada: null,
+  rankingCorrompido: false,
 };
 
 const el = {
@@ -40,6 +55,8 @@ const el = {
   placarCabecalho: document.getElementById("placar-cabecalho"),
   indicadorRodada: document.getElementById("indicador-rodada"),
   indicadorPontos: document.getElementById("indicador-pontos"),
+  btnComoJogar: document.getElementById("btn-como-jogar"),
+  btnRanking: document.getElementById("btn-ranking"),
   btnTema: document.getElementById("btn-tema"),
 
   telaCarregando: document.getElementById("tela-carregando"),
@@ -92,7 +109,26 @@ const el = {
   telaFim: document.getElementById("tela-fim"),
   fimPontuacao: document.getElementById("fim-pontuacao"),
   btnJogarNovamente: document.getElementById("btn-jogar-novamente"),
+  blocoApelido: document.getElementById("bloco-apelido"),
+  formApelido: document.getElementById("form-apelido"),
+  inputApelido: document.getElementById("input-apelido"),
+  erroApelido: document.getElementById("erro-apelido"),
+  alertaRankingErro: document.getElementById("alerta-ranking-erro"),
+  textoRankingErro: document.getElementById("texto-ranking-erro"),
+  rankingFimVazio: document.getElementById("ranking-fim-vazio"),
+  listaRankingFim: document.getElementById("lista-ranking-fim"),
   listaResumoRodadas: document.getElementById("lista-resumo-rodadas"),
+
+  modalInstrucoes: document.getElementById("modal-instrucoes"),
+  btnFecharInstrucoes: document.getElementById("btn-fechar-instrucoes"),
+  btnEntendiInstrucoes: document.getElementById("btn-entendi-instrucoes"),
+
+  modalRanking: document.getElementById("modal-ranking"),
+  btnFecharRanking: document.getElementById("btn-fechar-ranking"),
+  alertaModalRankingErro: document.getElementById("alerta-modal-ranking-erro"),
+  textoModalRankingErro: document.getElementById("texto-modal-ranking-erro"),
+  rankingModalVazio: document.getElementById("ranking-modal-vazio"),
+  listaRankingModal: document.getElementById("lista-ranking-modal"),
 };
 
 function mostrarTela(nome) {
@@ -309,9 +345,99 @@ async function abrirRevelacao(rodada) {
   el.btnProxima.focus();
 }
 
+function renderizarListaRanking(olElemento, vazioElemento, lista, posicaoDestacada = null) {
+  olElemento.replaceChildren();
+  const itens = Array.isArray(lista) ? lista : [];
+  vazioElemento.hidden = itens.length > 0;
+
+  itens.forEach((registro, idx) => {
+    const pos = idx + 1;
+    const li = document.createElement("li");
+    li.className =
+      posicaoDestacada === pos
+        ? "ranking-item ranking-item-destaque"
+        : "ranking-item";
+
+    const spanPos = document.createElement("span");
+    spanPos.className = "ranking-pos";
+    spanPos.textContent = `${pos}º`;
+
+    const spanApelido = document.createElement("span");
+    spanApelido.className = "ranking-apelido";
+    spanApelido.textContent = registro.apelido;
+
+    const spanData = document.createElement("span");
+    spanData.className = "ranking-data";
+    spanData.textContent = formatarDataBr(registro.dataIso);
+
+    const spanPts = document.createElement("span");
+    spanPts.className = "ranking-pontos";
+    spanPts.textContent = `${formatarPontos(registro.pontuacao)} pts`;
+
+    li.append(spanPos, spanApelido, spanData, spanPts);
+    olElemento.appendChild(li);
+  });
+}
+
+function abrirModalInstrucoes() {
+  if (!el.modalInstrucoes.open) {
+    el.modalInstrucoes.showModal();
+  }
+}
+
+function fecharModalInstrucoes() {
+  if (el.modalInstrucoes.open) {
+    el.modalInstrucoes.close();
+  }
+  marcarInstrucoesVistas();
+}
+
+function abrirModalRanking() {
+  const leitura = lerRankingLocal();
+  el.alertaModalRankingErro.hidden = !leitura.erro;
+  if (leitura.erro) {
+    el.textoModalRankingErro.textContent = leitura.erro;
+  }
+  renderizarListaRanking(
+    el.listaRankingModal,
+    el.rankingModalVazio,
+    leitura.lista,
+    null,
+  );
+  if (!el.modalRanking.open) {
+    el.modalRanking.showModal();
+  }
+}
+
 function abrirFimDePartida() {
   el.subtitulo.textContent = "Partida encerrada — veja seu desempenho";
   el.fimPontuacao.textContent = `${formatarPontos(estado.pontuacaoTotal)} pontos`;
+
+  const leitura = lerRankingLocal();
+  estado.rankingCorrompido = leitura.corrompido;
+  estado.rankingSalvoNestaPartida = false;
+  estado.posicaoDestacada = null;
+
+  el.alertaRankingErro.hidden = !leitura.erro;
+  if (leitura.erro) {
+    el.textoRankingErro.textContent = leitura.erro;
+  }
+
+  const podeEntrar =
+    !leitura.corrompido &&
+    qualificaParaRanking(estado.pontuacaoTotal, leitura.lista);
+
+  el.blocoApelido.hidden = !podeEntrar;
+  el.inputApelido.value = "";
+  el.erroApelido.hidden = true;
+  el.erroApelido.textContent = "";
+
+  renderizarListaRanking(
+    el.listaRankingFim,
+    el.rankingFimVazio,
+    leitura.lista,
+    null,
+  );
 
   el.listaResumoRodadas.replaceChildren();
   for (const rodada of estado.rodadas) {
@@ -344,7 +470,11 @@ function abrirFimDePartida() {
   }
 
   mostrarTela("fim");
-  el.btnJogarNovamente.focus();
+  if (podeEntrar) {
+    el.inputApelido.focus();
+  } else {
+    el.btnJogarNovamente.focus();
+  }
 }
 
 function avancarRodada() {
@@ -390,6 +520,68 @@ async function inicializar() {
 
   el.btnTema.addEventListener("click", () => {
     aplicarTema(estado.tema === "claro" ? "escuro" : "claro");
+  });
+
+  el.btnComoJogar.addEventListener("click", abrirModalInstrucoes);
+  el.btnFecharInstrucoes.addEventListener("click", fecharModalInstrucoes);
+  el.btnEntendiInstrucoes.addEventListener("click", fecharModalInstrucoes);
+  el.modalInstrucoes.addEventListener("close", () => {
+    marcarInstrucoesVistas();
+  });
+
+  el.btnRanking.addEventListener("click", abrirModalRanking);
+  el.btnFecharRanking.addEventListener("click", () => {
+    if (el.modalRanking.open) {
+      el.modalRanking.close();
+    }
+  });
+
+  el.formApelido.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    if (estado.rankingSalvoNestaPartida) return;
+
+    const validacao = validarApelido(el.inputApelido.value);
+    if (validacao.vazio) {
+      el.erroApelido.hidden = true;
+      el.erroApelido.textContent = "";
+      return;
+    }
+
+    if (!validacao.ok) {
+      el.erroApelido.textContent = validacao.motivo;
+      el.erroApelido.hidden = false;
+      el.inputApelido.focus();
+      return;
+    }
+
+    el.erroApelido.hidden = true;
+    const leitura = lerRankingLocal();
+    const { lista, posicao } = inserirNoRanking(leitura.lista, {
+      apelido: validacao.valor,
+      pontuacao: estado.pontuacaoTotal,
+    });
+
+    const gravacao = salvarRankingLocal(lista, {
+      bloqueadoPorCorrupcao: leitura.corrompido || estado.rankingCorrompido,
+    });
+
+    estado.rankingSalvoNestaPartida = true;
+    estado.posicaoDestacada = posicao;
+    el.blocoApelido.hidden = true;
+
+    if (!gravacao.ok) {
+      el.textoRankingErro.textContent = gravacao.erro;
+      el.alertaRankingErro.hidden = false;
+    } else {
+      el.alertaRankingErro.hidden = true;
+    }
+
+    renderizarListaRanking(
+      el.listaRankingFim,
+      el.rankingFimVazio,
+      lista,
+      posicao,
+    );
   });
 
   el.reguaInput.addEventListener("input", () => {
@@ -470,6 +662,10 @@ async function inicializar() {
   });
 
   await carregarEIniciar();
+
+  if (!instrucoesJaVistas()) {
+    abrirModalInstrucoes();
+  }
 }
 
 async function carregarEIniciar() {
