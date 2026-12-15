@@ -8,6 +8,28 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 - **Quem disputa o topo do ranking:** para testar a precisão dos palpites rodada a rodada e acompanhar as 10 melhores pontuações no próprio aparelho.
 - **Quem cuida da coleção de objetos:** para acrescentar novos pacotes de objetos e contornos sem precisar alterar as regras do jogo.
 
+## Tecnologias
+
+- HTML5, CSS3 e JavaScript (ES Modules)
+- Markdown e SVG (coleção de pacotes e contornos)
+- GitHub Pages (hospedagem estática)
+- Node.js 26 (`node --test` para testes automatizados locais)
+
+## Como rodar
+
+### Pré-requisitos
+
+- Navegador web atualizado
+- Node.js 26 (para o servidor local, os testes e o lint)
+
+### Comandos
+
+| Ação | Comando |
+|---|---|
+| Rodar em desenvolvimento | `npx serve .` |
+| Rodar os testes | `node --test tests/*.test.js` |
+| Conferir formatação (lint) | `npx prettier --check .` |
+
 ## Este projeto foi criado com Urdume
 
 <a href="https://github.com/gustavoguanabara/urdume"><picture><source media="(prefers-color-scheme: dark)" srcset="urdume/imgs/urdume-flat-light.png"><img src="urdume/imgs/urdume-flat-dark.png" width="80" align="left" alt="Símbolo do Urdume"></picture></a>
