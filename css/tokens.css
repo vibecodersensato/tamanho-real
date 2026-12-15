@@ -1,0 +1,76 @@
+:root {
+  --cor-primary: #00652c;
+  --cor-on-primary: #ffffff;
+  --cor-primary-hover: #15803d;
+  --cor-primary-tint: #e8f5e9;
+  --cor-on-primary-tint: #003916;
+  --cor-surface: #f5fbf5;
+  --cor-surface-card: #ffffff;
+  --cor-surface-subtle: #eff5ef;
+  --cor-on-surface: #171d1a;
+  --cor-on-surface-muted: #3f493f;
+  --cor-silhouette: #0f1412;
+  --cor-gabarito: #15803d;
+  --cor-border: #becabc;
+  --cor-success-container: #c4edc6;
+  --cor-on-success-container: #14371d;
+  --cor-warning-container: #fef3c7;
+  --cor-on-warning-container: #78350f;
+  --cor-error: #b91c1c;
+  --cor-error-container: #ffdad6;
+  --cor-on-error-container: #93000b;
+
+  --fonte-texto: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --fonte-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --texto-headline-lg: 28px;
+  --texto-headline-md: 22px;
+  --texto-title-md: 16px;
+  --texto-body-lg: 16px;
+  --texto-body-md: 14px;
+  --texto-label-lg: 16px;
+  --texto-label-md: 14px;
+  --texto-mono-xl: 36px;
+  --texto-mono-lg: 22px;
+  --texto-mono-md: 16px;
+  --texto-mono-sm: 14px;
+
+  --raio-sm: 6px;
+  --raio-md: 12px;
+  --raio-lg: 16px;
+  --raio-xl: 24px;
+  --raio-full: 9999px;
+
+  --espaco-xs: 4px;
+  --espaco-sm: 8px;
+  --espaco-md: 16px;
+  --espaco-lg: 24px;
+  --espaco-xl: 32px;
+
+  --transicao-estado: 100ms ease-out;
+  --transicao-superficie: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --transicao-pulso: 300ms ease-out;
+}
+
+[data-tema="escuro"] {
+  --cor-primary: #4ade80;
+  --cor-on-primary: #052e16;
+  --cor-primary-hover: #22c55e;
+  --cor-primary-tint: #122e1d;
+  --cor-on-primary-tint: #a7f3c0;
+  --cor-surface: #0f1512;
+  --cor-surface-card: #161d19;
+  --cor-surface-subtle: #1e2722;
+  --cor-on-surface: #e8f0e8;
+  --cor-on-surface-muted: #b2c2b4;
+  --cor-silhouette: #e8f0e8;
+  --cor-gabarito: #4ade80;
+  --cor-border: #2e3b33;
+  --cor-success-container: #122e1d;
+  --cor-on-success-container: #a7f3c0;
+  --cor-warning-container: #3b2608;
+  --cor-on-warning-container: #fde68a;
+  --cor-error: #fca5a5;
+  --cor-error-container: #450a0a;
+  --cor-on-error-container: #fecaca;
+}
