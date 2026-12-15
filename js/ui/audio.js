@@ -75,43 +75,104 @@ export function tocarCliqueRegua(principal = false) {
   }
 }
 
-export function tocarAnimacaoRevelacao(acertouExato = false) {
+export const LIMITE_SOM_POSITIVO_PCT = 20;
+
+export function classificarSomRevelacao(diferencaPercentual, acertouExato = false) {
+  if (acertouExato) {
+    return "exato";
+  }
+  const dif = Number(diferencaPercentual);
+  if (Number.isFinite(dif) && dif >= 0 && dif <= LIMITE_SOM_POSITIVO_PCT) {
+    return "positivo";
+  }
+  return "negativo";
+}
+
+export function tocarAnimacaoRevelacao(opcoes = {}) {
   if (!somAtivo) return;
 
   const ctx = obterContextoAudio();
   if (!ctx) return;
 
+  const normalizado =
+    typeof opcoes === "boolean"
+      ? { diferencaPercentual: opcoes ? 0 : 10, acertouExato: opcoes }
+      : opcoes || {};
+  const tipo = classificarSomRevelacao(
+    normalizado.diferencaPercentual,
+    Boolean(normalizado.acertouExato),
+  );
+
   try {
     const t0 = ctx.currentTime;
 
-    // 1. Varredura suave sincronizada com o movimento ease-in-out
+    // 1. Varredura suave sincronizada com o redimensionamento ease-in-out
     const sweep = ctx.createOscillator();
     const sweepGanho = ctx.createGain();
     const sweepFiltro = ctx.createBiquadFilter();
 
     sweep.type = "sine";
-    sweep.frequency.setValueAtTime(240, t0);
-    sweep.frequency.exponentialRampToValueAtTime(440, t0 + 0.32);
-    sweep.frequency.exponentialRampToValueAtTime(392, t0 + 0.62);
+    if (tipo === "negativo") {
+      sweep.frequency.setValueAtTime(320, t0);
+      sweep.frequency.exponentialRampToValueAtTime(260, t0 + 0.34);
+      sweep.frequency.exponentialRampToValueAtTime(196, t0 + 0.62);
+    } else {
+      sweep.frequency.setValueAtTime(260, t0);
+      sweep.frequency.exponentialRampToValueAtTime(440, t0 + 0.34);
+      sweep.frequency.exponentialRampToValueAtTime(523.25, t0 + 0.56);
+    }
 
     sweepFiltro.type = "lowpass";
-    sweepFiltro.frequency.setValueAtTime(900, t0);
+    sweepFiltro.frequency.setValueAtTime(920, t0);
 
     sweepGanho.gain.setValueAtTime(0.0001, t0);
-    sweepGanho.gain.linearRampToValueAtTime(0.045, t0 + 0.16);
-    sweepGanho.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.65);
+    sweepGanho.gain.linearRampToValueAtTime(0.04, t0 + 0.14);
+    sweepGanho.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62);
 
     sweep.connect(sweepFiltro);
     sweepFiltro.connect(sweepGanho);
     sweepGanho.connect(ctx.destination);
 
     sweep.start(t0);
-    sweep.stop(t0 + 0.68);
+    sweep.stop(t0 + 0.65);
 
-    // 2. Acorde suave de resolução ao assentar na altura final
-    const notas = acertouExato ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 523.25, 659.25];
-    notas.forEach((freq, idx) => {
-      const inicio = t0 + 0.44 + idx * 0.055;
+    // 2. Desfecho positivo (0% a 20%) ou negativo (> 20%) ao assentar na escala final
+    if (tipo === "negativo") {
+      const notas = [
+        { freq: 311.13, destino: 293.66, inicio: 0.42, duracao: 0.24 },
+        { freq: 261.63, destino: 220.0, inicio: 0.58, duracao: 0.34 },
+      ];
+      for (const nota of notas) {
+        const inicio = t0 + nota.inicio;
+        const osc = ctx.createOscillator();
+        const ganho = ctx.createGain();
+        const filtro = ctx.createBiquadFilter();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(nota.freq, inicio);
+        osc.frequency.exponentialRampToValueAtTime(nota.destino, inicio + nota.duracao);
+
+        filtro.type = "lowpass";
+        filtro.frequency.setValueAtTime(700, inicio);
+
+        ganho.gain.setValueAtTime(0.0001, inicio);
+        ganho.gain.linearRampToValueAtTime(0.052, inicio + 0.025);
+        ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + nota.duracao);
+
+        osc.connect(filtro);
+        filtro.connect(ganho);
+        ganho.connect(ctx.destination);
+
+        osc.start(inicio);
+        osc.stop(inicio + nota.duracao + 0.03);
+      }
+      return;
+    }
+
+    const notasPositivas =
+      tipo === "exato" ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+    notasPositivas.forEach((freq, idx) => {
+      const inicio = t0 + 0.42 + idx * 0.06;
       const osc = ctx.createOscillator();
       const ganho = ctx.createGain();
 
@@ -119,7 +180,7 @@ export function tocarAnimacaoRevelacao(acertouExato = false) {
       osc.frequency.setValueAtTime(freq, inicio);
 
       ganho.gain.setValueAtTime(0.0001, inicio);
-      ganho.gain.linearRampToValueAtTime(acertouExato ? 0.05 : 0.036, inicio + 0.025);
+      ganho.gain.linearRampToValueAtTime(tipo === "exato" ? 0.055 : 0.048, inicio + 0.02);
       ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.36);
 
       osc.connect(ganho);

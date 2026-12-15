@@ -22,6 +22,7 @@ import {
   curvaEaseInOut,
   interpolarDimensao,
 } from "../js/jogo/escala.js";
+import { classificarSomRevelacao } from "../js/ui/audio.js";
 
 describe("formatacao", () => {
   it("formata alturas abaixo de 1 m em centímetros com 1 casa decimal", () => {
@@ -168,5 +169,16 @@ describe("escala", () => {
     assert.deepEqual(interpolarDimensao(inicio, fim, 0), inicio);
     assert.deepEqual(interpolarDimensao(inicio, fim, 0.5), { alturaPx: 150, larguraPx: 75 });
     assert.deepEqual(interpolarDimensao(inicio, fim, 1), fim);
+  });
+});
+
+describe("audio da revelacao", () => {
+  it("classifica som positivo entre 0% e 20% e som negativo acima de 20%", () => {
+    assert.equal(classificarSomRevelacao(0, true), "exato");
+    assert.equal(classificarSomRevelacao(0, false), "positivo");
+    assert.equal(classificarSomRevelacao(12.5, false), "positivo");
+    assert.equal(classificarSomRevelacao(20, false), "positivo");
+    assert.equal(classificarSomRevelacao(20.1, false), "negativo");
+    assert.equal(classificarSomRevelacao(85, false), "negativo");
   });
 });

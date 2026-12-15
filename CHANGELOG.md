@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
+## [1.1.1] - 2026-12-15
+
+### Alterado
+
+- Diferenciação sonora na animação de revelação do resultado: som positivo para diferença entre 0% e 20% (com brilho extra no acerto exato) e som negativo suave acima de 20%.
+
 ## [1.1.0] - 2026-12-15
 
 ### Adicionado

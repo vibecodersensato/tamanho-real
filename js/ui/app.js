@@ -472,7 +472,10 @@ function revelarNaRodada(
   el.gabaritoReal.hidden = false;
 
   if (animar) {
-    tocarAnimacaoRevelacao(rodada.acertouExato);
+    tocarAnimacaoRevelacao({
+      diferencaPercentual: rodada.diferencaPercentual,
+      acertouExato: rodada.acertouExato,
+    });
     animarEscalaRevelacao({
       elRef: el.silhuetaRef,
       elPalpite: el.silhuetaAlvo,
