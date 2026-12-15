@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
+## [2.1.0] - 2026-12-15
+
+### Adicionado
+
+- Tela dedicada **Escolha as coleções** ao iniciar ou reiniciar uma partida, com cartões visuais exibindo prévia automática de 4 silhuetas reais do pacote, quantidade de objetos, faixa de anos (inclusive anos `a.C.`), atalho **Todos os pacotes**, resumo dinâmico da seleção e botão **Voltar à partida** no modo reinício.
+- Barra de progresso real na tela de carregamento da coleção, exibindo percentual e etapa atual (leitura de pacotes, carregamento de objetos e verificação dos desenhos).
+- Três novas coleções temáticas e reorganização completa em **5 pacotes cronológicos com 71 objetos** (todos jogáveis sozinhos em partidas de 10 rodadas): *Antes do Computador* (13 inventos, `200 a.C.–1923`), *Relíquias Históricas* (13 computadores pioneiros, `1941–1976`), *Clássicos de uma Era* (18 ícones retrô, `1963–1989`), *Evolução Tecnológica* (14 marcos de `1990–2015`) e *Gadgets Modernos* (13 dispositivos recentes, `2017–2024`).
+
+### Alterado
+
+- Todos os 71 contornos vetoriais foram atualizados para silhuetas vazadas detalhadas (evidenciando contas, engrenagens, telas, teclas, rolos e câmeras sem exibir logotipos ou marcas), melhorando o reconhecimento visual tanto nas prévias quanto no palco.
+- Todas as 213 fotos reais da coleção (3 por dispositivo) foram revisadas visualmente, renovadas e otimizadas para JPEG progressivo leve (`≤ 900 px`), reduzindo o peso total de `69,32 MB` para `12,84 MB` (`-81,5%`).
+- Cabeçalho otimizado e redistribuído para telas grandes, tablets e celulares, agrupando marca, botões de controle e placar sem quebras irregulares nem cortes em telas estreitas.
+
 ## [2.0.0] - 2026-12-15
 
 ### Adicionado
