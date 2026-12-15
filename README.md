@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="Logo do Tamanho Real" width="160"></p>
+
 # Tamanho Real
 
 Um jogo gratuito para descobrir a escala real das máquinas que marcaram a história da tecnologia. Em partidas curtas, quem joga usa a altura conhecida de um objeto como referência para dar seu palpite sobre o seguinte, comparando o resultado com o gabarito em tamanho proporcional e conhecendo a ficha histórica de cada item.
@@ -6,7 +8,13 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 - **Curiosos por história da tecnologia:** para visualizar o tamanho real de máquinas históricas e atuais de forma leve, sem precisar decorar datas.
 - **Quem disputa o topo do ranking:** para testar a precisão dos palpites rodada a rodada e acompanhar as 10 melhores pontuações no próprio aparelho.
-- **Quem cuida da coleção de objetos:** para acrescentar novos pacotes de objetos e contornos sem precisar alterar as regras do jogo.
+- **Quem cuida da coleção de objetos:** para acrescentar novos pacotes de objetos, contornos e fotos reais sem precisar alterar as regras do jogo.
+
+## Funcionalidades
+
+- **Coleção por pacotes:** agora é possível organizar e carregar objetos a partir de pacotes independentes, adicionando novos pacotes sem alterar as regras do jogo.
+- **Validação automática da coleção:** cada objeto é conferido no carregamento (altura positiva, ano, descrição, contexto histórico, fonte verificada e contorno vetorial), descartando itens incompletos com aviso claro no console e tratando fotos reais como opcionais.
+- **Pacote inicial de 20 clássicos da tecnologia:** inclui 20 objetos com fontes verificadas, contornos vetoriais sem logotipos e pastas com fotos reais candidatas em domínio público ou licença livre para curadoria da ficha.
 
 ## Tecnologias
 
@@ -14,6 +22,13 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 - Markdown e SVG (coleção de pacotes e contornos)
 - GitHub Pages (hospedagem estática)
 - Node.js 26 (`node --test` para testes automatizados locais)
+
+## Estrutura do projeto
+
+    assets/      Logo oficial do jogo
+    js/colecao/  Parser, validador e carregador de pacotes por caminhos relativos
+    pacotes/     Lista de pacotes e pacote inicial com fichas, contornos SVG e fotos candidatas
+    tests/       Testes automatizados das regras da coleção
 
 ## Como rodar
 
