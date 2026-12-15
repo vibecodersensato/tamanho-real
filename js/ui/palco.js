@@ -7,6 +7,11 @@ import {
 
 const cacheSvg = new Map();
 let animacaoRevelacaoId = null;
+let cacheMetricasRodada = null;
+
+export function invalidarCachePalco() {
+  cacheMetricasRodada = null;
+}
 
 async function obterTextoSvg(caminhoSvg) {
   if (cacheSvg.has(caminhoSvg)) {
@@ -105,17 +110,21 @@ export function capturarDimensoesElemento(el) {
 }
 
 export function aplicarEscalaRodada(elRef, elAlvo, alturaRefCm, palpiteCm) {
-  const alturaMaxima = obterAlturaMaximaPalcoPx(elRef);
-  const larguraMaxima = Math.min(
-    obterLarguraMaximaPalcoPx(elRef),
-    obterLarguraMaximaPalcoPx(elAlvo),
-  );
-  const proporcoes = [obterProporcaoSvg(elRef), obterProporcaoSvg(elAlvo)];
+  if (!cacheMetricasRodada) {
+    cacheMetricasRodada = {
+      alturaMaxima: obterAlturaMaximaPalcoPx(elRef),
+      larguraMaxima: Math.min(
+        obterLarguraMaximaPalcoPx(elRef),
+        obterLarguraMaximaPalcoPx(elAlvo),
+      ),
+      proporcoes: [obterProporcaoSvg(elRef), obterProporcaoSvg(elAlvo)],
+    };
+  }
   const [dimRef, dimAlvo] = calcularDimensoesPalcoPx(
     [alturaRefCm, palpiteCm],
-    proporcoes,
-    alturaMaxima,
-    larguraMaxima,
+    cacheMetricasRodada.proporcoes,
+    cacheMetricasRodada.alturaMaxima,
+    cacheMetricasRodada.larguraMaxima,
     4,
   );
   aplicarDimensoesElemento(elRef, dimRef);

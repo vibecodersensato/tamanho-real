@@ -6,8 +6,11 @@ import {
   TOTAL_MARCACOES_FITA,
 } from "../jogo/regua.js";
 
-const PIXELS_POR_MARCACAO = 16;
+const PIXELS_POR_MARCACAO = 12;
 const LARGURA_TOTAL_FITA_PX = TOTAL_MARCACOES_FITA * PIXELS_POR_MARCACAO;
+const VELOCIDADE_MINIMA_INERCIA = 0.06; // px/ms
+const VELOCIDADE_PARADA = 0.015; // px/ms
+const ATRITO_BASE_POR_QUADRO = 0.91;
 
 export function criarFitaMetrica({
   janelaEl,
@@ -21,8 +24,84 @@ export function criarFitaMetrica({
   let ultimaMarcacaoSonora = 50;
   let arrastando = false;
   let pointerIdAtivo = null;
-  let xInicial = 0;
-  let posicaoInicialArraste = 0.5;
+  let ultimoX = 0;
+  let ultimoTempoMs = 0;
+  let velocidadePxPorMs = 0;
+  let inerciaRafId = null;
+  let pendenteRafId = null;
+  let estadoPendente = null;
+
+  function cancelarInercia() {
+    if (inerciaRafId !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(inerciaRafId);
+      inerciaRafId = null;
+    }
+    velocidadePxPorMs = 0;
+  }
+
+  function cancelarPendente() {
+    if (pendenteRafId !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(pendenteRafId);
+      pendenteRafId = null;
+    }
+    estadoPendente = null;
+  }
+
+  function emitirMudancaSuave(posicao, noLimite, tocarSom = true) {
+    estadoPendente = { posicao, noLimite, tocarSom };
+    if (pendenteRafId !== null) return;
+    pendenteRafId = requestAnimationFrame(() => {
+      pendenteRafId = null;
+      const atual = estadoPendente;
+      estadoPendente = null;
+      if (atual) {
+        aoMudar?.(atual.posicao, atual.noLimite, { tocarSom: atual.tocarSom });
+      }
+    });
+  }
+
+  function iniciarInercia() {
+    if (
+      Math.abs(velocidadePxPorMs) < VELOCIDADE_MINIMA_INERCIA ||
+      typeof requestAnimationFrame !== "function"
+    ) {
+      velocidadePxPorMs = 0;
+      return;
+    }
+
+    let ultimoQuadroMs = performance.now();
+
+    function passoInercia(agoraMs) {
+      const dt = Math.min(48, Math.max(4, agoraMs - ultimoQuadroMs));
+      ultimoQuadroMs = agoraMs;
+
+      const deltaPx = velocidadePxPorMs * dt;
+      const { posicao, noLimite } = calcularPosicaoPorDeslocamento(
+        posicaoAtual,
+        deltaPx,
+        LARGURA_TOTAL_FITA_PX,
+      );
+
+      aoMudar?.(posicao, noLimite, { tocarSom: true });
+
+      if (noLimite) {
+        inerciaRafId = null;
+        velocidadePxPorMs = 0;
+        return;
+      }
+
+      velocidadePxPorMs *= Math.pow(ATRITO_BASE_POR_QUADRO, dt / 16.67);
+      if (Math.abs(velocidadePxPorMs) < VELOCIDADE_PARADA) {
+        inerciaRafId = null;
+        velocidadePxPorMs = 0;
+        return;
+      }
+
+      inerciaRafId = requestAnimationFrame(passoInercia);
+    }
+
+    inerciaRafId = requestAnimationFrame(passoInercia);
+  }
 
   function renderizarMarcacoes(alturaReferenciaCm) {
     faixaEl.replaceChildren();
@@ -75,6 +154,8 @@ export function criarFitaMetrica({
   }
 
   function resetar(alturaReferenciaCm, posicaoInicial, textoAltura) {
+    cancelarInercia();
+    cancelarPendente();
     renderizarMarcacoes(alturaReferenciaCm);
     ultimaMarcacaoSonora = Math.round(limitarPosicao(posicaoInicial) * TOTAL_MARCACOES_FITA);
     atualizarPosicao(posicaoInicial, textoAltura, { tocarSom: false });
@@ -82,13 +163,18 @@ export function criarFitaMetrica({
 
   janelaEl.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0 && ev.pointerType === "mouse") return;
-    ev.preventDefault();
+    cancelarInercia();
+    cancelarPendente();
+    if (ev.pointerType === "mouse") {
+      ev.preventDefault();
+      janelaEl.focus({ preventScroll: true });
+    }
     arrastando = true;
     pointerIdAtivo = ev.pointerId;
-    xInicial = ev.clientX;
-    posicaoInicialArraste = posicaoAtual;
+    ultimoX = ev.clientX;
+    ultimoTempoMs = performance.now();
+    velocidadePxPorMs = 0;
     janelaEl.classList.add("arrastando");
-    janelaEl.focus({ preventScroll: true });
     try {
       janelaEl.setPointerCapture(ev.pointerId);
     } catch {
@@ -98,13 +184,33 @@ export function criarFitaMetrica({
 
   janelaEl.addEventListener("pointermove", (ev) => {
     if (!arrastando || ev.pointerId !== pointerIdAtivo) return;
-    const deltaX = ev.clientX - xInicial;
+
+    const agoraMs = performance.now();
+    const dxBruto = ev.clientX - ultimoX;
+    const dt = Math.max(1, agoraMs - ultimoTempoMs);
+    ultimoX = ev.clientX;
+    ultimoTempoMs = agoraMs;
+
+    if (dxBruto === 0) return;
+
+    // No toque, acelera suavemente movimentos rápidos mantendo precisão em ajustes lentos
+    const velocidadeInst = Math.abs(dxBruto) / dt;
+    const ganho =
+      ev.pointerType === "touch"
+        ? Math.min(1.85, 1.15 + velocidadeInst * 0.45)
+        : 1;
+    const dxEfetivo = dxBruto * ganho;
+
+    const velAtual = dxEfetivo / dt;
+    velocidadePxPorMs = velocidadePxPorMs * 0.45 + velAtual * 0.55;
+
     const { posicao, noLimite } = calcularPosicaoPorDeslocamento(
-      posicaoInicialArraste,
-      deltaX,
+      posicaoAtual,
+      dxEfetivo,
       LARGURA_TOTAL_FITA_PX,
     );
-    aoMudar?.(posicao, noLimite, { tocarSom: true });
+    posicaoAtual = posicao;
+    emitirMudancaSuave(posicao, noLimite, true);
   });
 
   function encerrarArraste(ev) {
@@ -112,10 +218,31 @@ export function criarFitaMetrica({
     arrastando = false;
     pointerIdAtivo = null;
     janelaEl.classList.remove("arrastando");
+
+    const tempoParadoMs = performance.now() - ultimoTempoMs;
+    if (tempoParadoMs < 90) {
+      iniciarInercia();
+    } else {
+      velocidadePxPorMs = 0;
+    }
   }
 
   janelaEl.addEventListener("pointerup", encerrarArraste);
-  janelaEl.addEventListener("pointercancel", encerrarArraste);
+  janelaEl.addEventListener("pointercancel", (ev) => {
+    velocidadePxPorMs = 0;
+    encerrarArraste(ev);
+  });
+
+  // Garante que o navegador móvel não roube o gesto horizontal durante o arraste
+  janelaEl.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (arrastando) {
+        ev.preventDefault();
+      }
+    },
+    { passive: false },
+  );
 
   janelaEl.addEventListener(
     "wheel",
@@ -123,9 +250,10 @@ export function criarFitaMetrica({
       const delta = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
       if (!delta) return;
       ev.preventDefault();
+      cancelarInercia();
       const { posicao, noLimite } = calcularPosicaoPorDeslocamento(
         posicaoAtual,
-        -delta * 0.4,
+        -delta * 0.45,
         LARGURA_TOTAL_FITA_PX,
       );
       aoMudar?.(posicao, noLimite, { tocarSom: true });
@@ -134,6 +262,7 @@ export function criarFitaMetrica({
   );
 
   janelaEl.addEventListener("keydown", (ev) => {
+    cancelarInercia();
     if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") {
       ev.preventDefault();
       aoTeclaPasso?.(-1, ev.shiftKey);
@@ -155,5 +284,6 @@ export function criarFitaMetrica({
   return {
     resetar,
     atualizarPosicao,
+    cancelarInercia,
   };
 }

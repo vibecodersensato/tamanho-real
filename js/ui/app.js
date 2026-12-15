@@ -53,6 +53,7 @@ import {
   aplicarEscalaRodada,
   cancelarAnimacaoRevelacao,
   capturarDimensoesElemento,
+  invalidarCachePalco,
   renderizarDesenho,
 } from "./palco.js";
 
@@ -72,6 +73,7 @@ const estado = {
 };
 
 let fitaMetrica = null;
+let timerPersistencia = null;
 const mediaTemaSistema =
   typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-color-scheme: dark)")
@@ -227,11 +229,24 @@ function aplicarTema(temaPreferido, { persistir = false } = {}) {
   }
 }
 
-function persistirPartidaAtual() {
+function persistirPartidaAtual({ imediato = false } = {}) {
   if (estado.tela !== "rodada" || estado.rodadas.length === 0) {
     return;
   }
-  salvarPartidaEmAndamento(estado);
+  if (timerPersistencia !== null) {
+    clearTimeout(timerPersistencia);
+    timerPersistencia = null;
+  }
+  if (imediato) {
+    salvarPartidaEmAndamento(estado);
+    return;
+  }
+  timerPersistencia = setTimeout(() => {
+    timerPersistencia = null;
+    if (estado.tela === "rodada" && estado.rodadas.length > 0) {
+      salvarPartidaEmAndamento(estado);
+    }
+  }, 150);
 }
 
 function aplicarSom(ativo, { persistir = false } = {}) {
@@ -407,6 +422,8 @@ async function abrirRodadaAtual({
     ),
   ]);
 
+  invalidarCachePalco();
+
   if (abrirJaRevelado && rodada.palpiteCm !== null) {
     revelarNaRodada(rodada, { animar: false });
   } else {
@@ -417,6 +434,7 @@ async function abrirRodadaAtual({
 async function confirmarPalpite() {
   const rodada = obterRodadaAtual();
   if (!rodada || estado.revelado) return;
+  fitaMetrica?.cancelarInercia();
 
   const dimRefInicio = capturarDimensoesElemento(el.silhuetaRef);
   const dimAlvoInicio = capturarDimensoesElemento(el.silhuetaAlvo);
@@ -520,7 +538,7 @@ function revelarNaRodada(
     );
   }
 
-  persistirPartidaAtual();
+  persistirPartidaAtual({ imediato: true });
   el.btnProxima.focus();
 }
 
@@ -893,6 +911,7 @@ async function inicializar() {
   el.btnTentarNovamente.addEventListener("click", carregarEIniciar);
 
   window.addEventListener("resize", () => {
+    invalidarCachePalco();
     const rodada = obterRodadaAtual();
     if (!rodada || estado.tela !== "rodada") return;
     if (!estado.revelado) {

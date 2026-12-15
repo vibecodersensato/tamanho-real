@@ -14,6 +14,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 ### Alterado
 
 - Fechamento simplificado da ficha técnica do objeto: removido o botão `X` no topo e agora clicar em qualquer lugar (dentro ou fora da janela, além do botão "Fechar ficha") retorna imediatamente à tela principal.
+- Refinado o arraste da fita métrica em telas de toque: adicionada inércia suave ao soltar o dedo, ganho adaptativo para gestos rápidos, área de toque maior, cache de medidas do palco e gravação local com debounce para manter 60 fps sem engasgos no celular.
 
 - Atualizados a altura real (`46,4 cm`), a descrição, a fonte e o contorno vetorial do Apple II para representar o conjunto completo empilhado (gabinete/teclado, drives Disk II e Monitor II), alinhado às fotos do objeto.
 
