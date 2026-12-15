@@ -397,7 +397,7 @@
     </dialog>
 
     <!-- Diálogo: Ficha técnica do objeto -->
-    <dialog id="modal-ficha" class="dialogo dialogo-ficha" aria-labelledby="modal-ficha-titulo">
+    <dialog id="modal-ficha" class="dialogo" aria-labelledby="modal-ficha-titulo">
       <div class="dialogo-cabecalho">
         <div class="modal-ficha-cabecalho-info">
           <h2 id="modal-ficha-titulo" class="dialogo-titulo"></h2>
@@ -406,6 +406,14 @@
             <span id="modal-ficha-altura" class="modal-ficha-altura-pill"></span>
           </div>
         </div>
+        <button
+          type="button"
+          id="btn-fechar-ficha"
+          class="btn-icone"
+          aria-label="Fechar ficha técnica"
+        >
+          <span data-icone="fechar" aria-hidden="true"></span>
+        </button>
       </div>
       <div class="dialogo-corpo">
         <div id="modal-ficha-aviso-oculto" class="alerta alerta-aviso" hidden>

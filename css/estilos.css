@@ -1294,10 +1294,6 @@ input {
   background-color: rgba(15, 20, 18, 0.55);
 }
 
-.dialogo-ficha {
-  cursor: pointer;
-}
-
 .dialogo-cabecalho {
   display: flex;
   align-items: center;

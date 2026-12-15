@@ -183,6 +183,7 @@ const el = {
   modalFichaDescricao: document.getElementById("modal-ficha-descricao"),
   modalFichaContexto: document.getElementById("modal-ficha-contexto"),
   modalFichaFonte: document.getElementById("modal-ficha-fonte"),
+  btnFecharFicha: document.getElementById("btn-fechar-ficha"),
   btnOkFicha: document.getElementById("btn-ok-ficha"),
 
   modalReiniciar: document.getElementById("modal-reiniciar"),
@@ -958,12 +959,6 @@ async function inicializar() {
   let swipeFotoUltimoTempoMs = 0;
   let swipeFotoVel = 0;
 
-  el.modalFichaFotoBloco.addEventListener("click", (ev) => {
-    if (fotosFichaAtuais.length > 1) {
-      ev.stopPropagation();
-    }
-  });
-
   el.btnFotoAnterior.addEventListener("click", (ev) => {
     ev.stopPropagation();
     navegarFotoFicha(-1);
@@ -1097,10 +1092,19 @@ async function inicializar() {
       el.modalFicha.close();
     }
   }
-  el.modalFicha.addEventListener("click", fecharModalFicha);
-  el.btnOkFicha.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    fecharModalFicha();
+  el.btnFecharFicha.addEventListener("click", fecharModalFicha);
+  el.btnOkFicha.addEventListener("click", fecharModalFicha);
+  el.modalFicha.addEventListener("click", (ev) => {
+    if (ev.target !== el.modalFicha) return;
+    const rect = el.modalFicha.getBoundingClientRect();
+    const clicouFora =
+      ev.clientX < rect.left ||
+      ev.clientX > rect.right ||
+      ev.clientY < rect.top ||
+      ev.clientY > rect.bottom;
+    if (clicouFora) {
+      fecharModalFicha();
+    }
   });
 
   el.btnReiniciar.addEventListener("click", () => {
