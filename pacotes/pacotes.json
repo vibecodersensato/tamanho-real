@@ -1,0 +1,11 @@
+{
+  "pacotes": [
+    {
+      "id": "classicos-da-tecnologia",
+      "titulo": "Clássicos da Tecnologia",
+      "arquivo": "classicos-da-tecnologia/objetos.md",
+      "pastaSvg": "classicos-da-tecnologia/svg",
+      "pastaImagens": "classicos-da-tecnologia/imagens"
+    }
+  ]
+}
