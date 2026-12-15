@@ -95,14 +95,37 @@
         </button>
       </section>
 
-      <!-- Tela: Rodada -->
+      <!-- Tela: Rodada (estimativa e revelação no mesmo palco) -->
       <section id="tela-rodada" class="secao-empilhada" hidden aria-label="Rodada de estimativa">
         <div id="alerta-limite" class="alerta alerta-aviso" role="status" aria-live="polite" hidden>
           <span class="alerta-icone" data-icone="aviso" aria-hidden="true"></span>
           <p id="texto-limite" class="alerta-texto"></p>
         </div>
 
+        <div id="alerta-exato" class="alerta alerta-sucesso" role="status" aria-live="polite" hidden>
+          <span class="alerta-icone" data-icone="sucesso" aria-hidden="true"></span>
+          <p id="texto-exato" class="alerta-texto"></p>
+        </div>
+
+        <div id="alerta-teto" class="alerta alerta-aviso" role="status" aria-live="polite" hidden>
+          <span class="alerta-icone" data-icone="aviso" aria-hidden="true"></span>
+          <p class="alerta-texto">
+            Diferença acima de 100%: a pontuação desta rodada fica no limite máximo de 100,0 pontos.
+          </p>
+        </div>
+
         <div class="cartao-palco">
+          <div id="legenda-gabarito" class="legenda-gabarito" hidden>
+            <span class="legenda-item">
+              <span class="legenda-amostra amostra-silhueta" aria-hidden="true"></span>
+              Seu palpite
+            </span>
+            <span class="legenda-item legenda-gabarito-texto">
+              <span class="legenda-amostra amostra-gabarito" aria-hidden="true"></span>
+              Gabarito (altura real)
+            </span>
+          </div>
+
           <div class="palco-grade" id="palco-rodada">
             <div class="palco-coluna">
               <div class="etiqueta-objeto">
@@ -125,27 +148,28 @@
 
             <div class="palco-coluna">
               <div class="etiqueta-objeto etiqueta-alvo">
-                <span class="etiqueta-papel">Qual é a altura?</span>
+                <span id="alvo-papel" class="etiqueta-papel">Qual é a altura?</span>
                 <strong id="alvo-nome" class="etiqueta-nome"></strong>
                 <span id="alvo-palpite-etiqueta" class="etiqueta-medida"></span>
               </div>
               <button
                 type="button"
                 id="btn-ficha-rodada-alvo"
-                class="palco-area-desenho palco-clicavel"
+                class="palco-area-desenho palco-sobreposto palco-clicavel"
                 aria-label="Ver ficha técnica do objeto a estimar (sem altura)"
               >
                 <span class="palco-dica-ficha" aria-hidden="true">
                   <span data-icone="info"></span> Ficha
                 </span>
                 <div id="silhueta-alvo" class="desenho-objeto silhueta"></div>
+                <div id="gabarito-real" class="desenho-objeto gabarito" hidden></div>
               </button>
             </div>
           </div>
           <div class="linha-chao" aria-hidden="true"></div>
         </div>
 
-        <div class="cartao-destaque bloco-regua">
+        <div id="bloco-regua" class="cartao-destaque bloco-regua">
           <div class="regua-topo">
             <div>
               <span class="regua-rotulo">Seu palpite de altura (marca central)</span>
@@ -202,118 +226,34 @@
             Confirmar palpite
           </button>
         </div>
-      </section>
 
-      <!-- Tela: Resultado da rodada -->
-      <section id="tela-revelacao" class="secao-empilhada" hidden aria-label="Resultado da rodada">
-        <div id="alerta-exato" class="alerta alerta-sucesso" role="status" hidden>
-          <span class="alerta-icone" data-icone="sucesso" aria-hidden="true"></span>
-          <p id="texto-exato" class="alerta-texto"></p>
-        </div>
+        <div id="bloco-resultado-rodada" class="cartao-palco bloco-resultado-rodada" hidden>
+          <div class="metricas-grade metricas-grade-rodada">
+            <div class="cartao-metrica">
+              <span class="metrica-rotulo">Seu palpite</span>
+              <strong id="rev-palpite-valor" class="metrica-valor"></strong>
+            </div>
+            <div class="cartao-metrica">
+              <span class="metrica-rotulo">Altura real</span>
+              <strong id="rev-real-valor" class="metrica-valor"></strong>
+            </div>
+            <div class="cartao-metrica">
+              <span class="metrica-rotulo">Diferença</span>
+              <strong id="rev-diferenca-valor" class="metrica-valor"></strong>
+            </div>
+            <div class="cartao-metrica cartao-metrica-destaque">
+              <span class="metrica-rotulo">Pontos da rodada</span>
+              <strong id="rev-pontos-valor" class="metrica-valor"></strong>
+            </div>
+          </div>
 
-        <div id="alerta-teto" class="alerta alerta-aviso" role="status" hidden>
-          <span class="alerta-icone" data-icone="aviso" aria-hidden="true"></span>
-          <p class="alerta-texto">
-            Diferença acima de 100%: a pontuação desta rodada fica no limite máximo de 100,0 pontos.
+          <p class="resultado-dica-ficha">
+            Clique em qualquer objeto acima se quiser ver a ficha técnica completa.
           </p>
-        </div>
 
-        <div class="revelacao-grade">
-          <div class="cartao-palco revelacao-palco-bloco">
-            <div class="legenda-gabarito">
-              <span class="legenda-item">
-                <span class="legenda-amostra amostra-silhueta" aria-hidden="true"></span>
-                Seu palpite
-              </span>
-              <span class="legenda-item legenda-gabarito-texto">
-                <span class="legenda-amostra amostra-gabarito" aria-hidden="true"></span>
-                Gabarito (altura real)
-              </span>
-            </div>
-
-            <div class="palco-grade">
-              <div class="palco-coluna">
-                <div class="etiqueta-objeto">
-                  <span class="etiqueta-papel">Referência</span>
-                  <strong id="rev-ref-nome" class="etiqueta-nome"></strong>
-                  <span id="rev-ref-altura" class="etiqueta-medida"></span>
-                </div>
-                <button
-                  type="button"
-                  id="btn-ficha-rev-ref"
-                  class="palco-area-desenho palco-clicavel"
-                  aria-label="Ver ficha técnica completa do objeto de referência"
-                >
-                  <span class="palco-dica-ficha" aria-hidden="true">
-                    <span data-icone="info"></span> Ficha
-                  </span>
-                  <div id="rev-silhueta-ref" class="desenho-objeto silhueta"></div>
-                </button>
-              </div>
-
-              <div class="palco-coluna">
-                <div class="etiqueta-objeto etiqueta-alvo">
-                  <span class="etiqueta-papel">Comparação</span>
-                  <strong id="rev-alvo-nome" class="etiqueta-nome"></strong>
-                  <span id="rev-alvo-real" class="etiqueta-medida"></span>
-                </div>
-                <button
-                  type="button"
-                  id="btn-ficha-rev-alvo"
-                  class="palco-area-desenho palco-sobreposto palco-clicavel"
-                  aria-label="Ver ficha técnica completa do objeto comparado"
-                >
-                  <span class="palco-dica-ficha" aria-hidden="true">
-                    <span data-icone="info"></span> Ficha
-                  </span>
-                  <div id="rev-silhueta-palpite" class="desenho-objeto silhueta silhueta-suave"></div>
-                  <div id="rev-gabarito-real" class="desenho-objeto gabarito"></div>
-                </button>
-              </div>
-            </div>
-            <div class="linha-chao" aria-hidden="true"></div>
-          </div>
-
-          <div class="revelacao-lateral">
-            <div class="metricas-grade">
-              <div class="cartao-metrica">
-                <span class="metrica-rotulo">Seu palpite</span>
-                <strong id="rev-palpite-valor" class="metrica-valor"></strong>
-              </div>
-              <div class="cartao-metrica">
-                <span class="metrica-rotulo">Altura real</span>
-                <strong id="rev-real-valor" class="metrica-valor"></strong>
-              </div>
-              <div class="cartao-metrica">
-                <span class="metrica-rotulo">Diferença</span>
-                <strong id="rev-diferenca-valor" class="metrica-valor"></strong>
-              </div>
-              <div class="cartao-metrica cartao-metrica-destaque">
-                <span class="metrica-rotulo">Pontos da rodada</span>
-                <strong id="rev-pontos-valor" class="metrica-valor"></strong>
-              </div>
-            </div>
-
-            <article class="cartao-palco ficha-objeto" aria-label="Ficha histórica do objeto">
-              <div class="ficha-topo">
-                <h2 id="ficha-nome" class="ficha-titulo"></h2>
-                <span id="ficha-ano" class="ficha-ano"></span>
-              </div>
-
-              <figure id="ficha-foto-bloco" class="ficha-foto-bloco" hidden>
-                <img id="ficha-foto" class="ficha-foto" alt="" loading="lazy" />
-                <figcaption id="ficha-foto-credito" class="ficha-credito"></figcaption>
-              </figure>
-
-              <p id="ficha-descricao" class="ficha-descricao"></p>
-              <p id="ficha-contexto" class="ficha-contexto"></p>
-              <p id="ficha-fonte" class="ficha-fonte"></p>
-            </article>
-
-            <button type="button" id="btn-proxima" class="btn-primario btn-largura-total">
-              Próxima rodada
-            </button>
-          </div>
+          <button type="button" id="btn-proxima" class="btn-primario btn-largura-total">
+            Próxima rodada
+          </button>
         </div>
       </section>
 

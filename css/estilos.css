@@ -698,6 +698,25 @@ input {
   gap: var(--espaco-sm);
 }
 
+.bloco-resultado-rodada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+}
+
+.resultado-dica-ficha {
+  margin: 0;
+  font-size: var(--texto-body-md);
+  color: var(--cor-on-surface-muted);
+  text-align: center;
+}
+
+@media (min-width: 720px) {
+  .metricas-grade-rodada {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .cartao-metrica {
   background-color: var(--cor-surface-subtle);
   border: 1px solid var(--cor-border);
