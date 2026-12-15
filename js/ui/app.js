@@ -41,6 +41,7 @@ import {
 import { sortearPartida } from "../jogo/sorteio.js";
 import {
   definirSomAtivo,
+  LIMITE_SOM_POSITIVO_PCT,
   tocarAnimacaoRevelacao,
   tocarCliqueRegua,
 } from "./audio.js";
@@ -99,6 +100,7 @@ const el = {
   textoExato: document.getElementById("texto-exato"),
   alertaTeto: document.getElementById("alerta-teto"),
   legendaGabarito: document.getElementById("legenda-gabarito"),
+  legendaGabaritoTexto: document.querySelector(".legenda-gabarito-texto"),
   refNome: document.getElementById("ref-nome"),
   refAltura: document.getElementById("ref-altura"),
   btnFichaRodadaRef: document.getElementById("btn-ficha-rodada-ref"),
@@ -353,7 +355,8 @@ async function abrirRodadaAtual({
   el.blocoResultadoRodada.hidden = true;
 
   el.silhuetaAlvo.classList.remove("silhueta-suave");
-  el.gabaritoReal.classList.remove("pulso-exato");
+  el.gabaritoReal.classList.remove("pulso-exato", "gabarito-erro");
+  el.legendaGabaritoTexto?.classList.remove("legenda-gabarito-erro");
   el.gabaritoReal.hidden = true;
 
   el.refNome.textContent = referencia.nome;
@@ -474,8 +477,11 @@ function revelarNaRodada(
   el.blocoRegua.hidden = true;
   el.blocoResultadoRodada.hidden = false;
 
+  const foraDaMargem = rodada.diferencaPercentual > LIMITE_SOM_POSITIVO_PCT;
   el.silhuetaAlvo.classList.add("silhueta-suave");
   el.gabaritoReal.classList.remove("pulso-exato");
+  el.gabaritoReal.classList.toggle("gabarito-erro", foraDaMargem);
+  el.legendaGabaritoTexto?.classList.toggle("legenda-gabarito-erro", foraDaMargem);
   el.gabaritoReal.hidden = false;
 
   if (animar) {

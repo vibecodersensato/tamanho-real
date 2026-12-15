@@ -354,6 +354,10 @@ input {
   color: var(--cor-gabarito);
 }
 
+.gabarito-erro {
+  color: var(--cor-error);
+}
+
 .gabarito svg path,
 .gabarito svg rect,
 .gabarito svg circle,
@@ -663,6 +667,10 @@ input {
   color: var(--cor-primary);
 }
 
+.legenda-gabarito-texto.legenda-gabarito-erro {
+  color: var(--cor-error);
+}
+
 .legenda-amostra {
   width: 14px;
   height: 14px;
@@ -677,6 +685,10 @@ input {
 
 .amostra-gabarito {
   border: 2px solid var(--cor-gabarito);
+}
+
+.legenda-gabarito-erro .amostra-gabarito {
+  border-color: var(--cor-error);
 }
 
 .revelacao-grade {

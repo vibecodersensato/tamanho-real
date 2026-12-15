@@ -4,6 +4,11 @@
       "id": "classicos-da-tecnologia",
       "titulo": "Clássicos da Tecnologia",
       "pasta": "classicos-da-tecnologia"
+    },
+    {
+      "id": "evolucao-da-tecnologia",
+      "titulo": "Evolução da Tecnologia",
+      "pasta": "evolucao-da-tecnologia"
     }
   ]
 }

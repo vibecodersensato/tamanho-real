@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { carregarColecao } from "../js/colecao/carregador-colecao.js";
 
@@ -150,7 +150,7 @@ describe("carregador-colecao", () => {
     assert.ok(logger.mensagens.length >= 1);
   });
 
-  it("valida integralmente a coleção inicial em pastas autocontidas (20 objetos, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
+  it("valida integralmente toda a coleção em pastas autocontidas (40 objetos em 2 pacotes, contorno.svg, detalhes.md, fotos e pares <= 10x)", async () => {
     const fetchLocal = async (url, opcoes = {}) => {
       const relativo = url.replace(/^\.\//, "");
       const caminhoAbsoluto = join(DIR_APP, relativo);
@@ -181,17 +181,13 @@ describe("carregador-colecao", () => {
     assert.equal(resultado.ok, true, `Erro inesperado: ${resultado.erro}`);
     assert.equal(resultado.descartados.length, 0, JSON.stringify(resultado.descartados));
     assert.equal(resultado.avisos.length, 0, JSON.stringify(resultado.avisos));
-    assert.ok(resultado.colecao.length >= 20);
+    assert.ok(resultado.colecao.length >= 40, `Esperado >= 40 objetos, encontrados: ${resultado.colecao.length}`);
 
     for (const obj of resultado.colecao) {
       assert.ok(obj.imagemReal, `Objeto ${obj.id} sem imagemReal selecionada`);
       assert.ok(obj.creditoImagem.length > 0, `Objeto ${obj.id} sem crédito de imagem`);
-      const pastaCandidatas = join(
-        DIR_APP,
-        "pacotes",
-        "classicos-da-tecnologia",
-        obj.id,
-        "imagens",
+      const pastaCandidatas = dirname(
+        join(DIR_APP, obj.imagemReal.replace(/^\.\//, "")),
       );
       const arquivos = await readdir(pastaCandidatas);
       assert.ok(
