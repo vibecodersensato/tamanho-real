@@ -16,6 +16,8 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 - **Régua acessível de palpite (0,1× a 10×):** ajuste a altura estimada arrastando por toque ou mouse, usando os botões `−` e `+` ou pelas setas do teclado (com `Shift` para passos maiores), com medida atualizada em tempo real e aviso claro ao atingir os limites.
 - **Revelação com gabarito e ficha histórica:** compara sua silhueta com o gabarito verde na altura verdadeira, exibe a diferença percentual e os pontos da rodada (limitados a `100,0`) e apresenta a ficha histórica com fonte verificada e foto real opcional.
 - **Resultado final e nova partida:** soma as 10 rodadas (`0,0` a `1000,0`; quanto menor, melhor), exibe o resumo de cada rodada e permite começar uma nova partida imediatamente.
+- **Ranking local (Top 10):** guarda no próprio aparelho as 10 menores pontuações com apelido (1 a 10 letras), data e desempate cronológico, acessível no fim da partida e a qualquer momento pelo cabeçalho, com aviso claro de armazenamento local.
+- **Instruções na primeira visita:** exibe automaticamente um guia curto de como jogar na primeira visita e permite reabri-lo pelo botão "Como jogar" no cabeçalho.
 - **Tema claro e escuro de alto contraste:** fontes locais e alternador de tema no cabeçalho, adaptado de celulares a telas grandes.
 - **Coleção extensível por pacotes:** organização em pastas autocontidas por objeto (`detalhes.md`, `contorno.svg` e `imagens/`) com validação automática no carregamento.
 
@@ -31,7 +33,8 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
     index.html   Página principal do jogo
     assets/      Logo oficial e fontes locais (Instrument Sans e Red Hat Mono)
     css/         Fontes, tokens de tema claro/escuro e estilos responsivos
-    js/colecao/  Parser, validador e carregador de pacotes por caminhos relativos
+    js/armazenamento/ Persistência local segura do ranking Top 10 e estado das instruções
+    js/colecao/       Parser, validador e carregador de pacotes por caminhos relativos
     js/jogo/     Regras puras de formatação, régua logarítmica, escala, pontuação e sorteio
     js/ui/       Palco proporcional de silhuetas/gabarito, ícones SVG e controle das telas
     pacotes/     Lista de pacotes e pastas autocontidas por objeto (detalhes.md, contorno.svg e imagens/)
