@@ -17,6 +17,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 - Refinado o arraste da fita métrica em telas de toque: adicionada inércia suave ao soltar o dedo, ganho adaptativo para gestos rápidos, área de toque maior, cache de medidas do palco e gravação local com debounce para manter 60 fps sem engasgos no celular.
 
 - Atualizados a altura real (`46,4 cm`), a descrição, a fonte e o contorno vetorial do Apple II para representar o conjunto completo empilhado (gabinete/teclado, drives Disk II e Monitor II), alinhado às fotos do objeto.
+- Atualizados a altura real (`1,24 m`), a descrição, a fonte e o contorno vetorial do Xerox Alto para representar a estação completa empilhada (gabinete de piso sobre rodízios + monitor CRT em modo retrato).
 
 ## [1.1.1] - 2026-12-15
 
