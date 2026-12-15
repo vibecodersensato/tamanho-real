@@ -1,7 +1,16 @@
 import { carregarColecao } from "../colecao/carregador-colecao.js";
 import {
   instrucoesJaVistas,
+  lerTemaPreferido,
+  limparPartidaEmAndamento,
   marcarInstrucoesVistas,
+  proximoTema,
+  resolverTemaEfetivo,
+  restaurarPartidaEmAndamento,
+  salvarPartidaEmAndamento,
+  salvarSomAtivo,
+  salvarTemaPreferido,
+  somEstaAtivo,
 } from "../armazenamento/preferencias.js";
 import {
   formatarDataBr,
@@ -30,16 +39,27 @@ import {
   posicaoParaAlturaCm,
 } from "../jogo/regua.js";
 import { sortearPartida } from "../jogo/sorteio.js";
+import {
+  definirSomAtivo,
+  tocarAnimacaoRevelacao,
+  tocarCliqueRegua,
+} from "./audio.js";
+import { criarFitaMetrica } from "./fita-metrica.js";
 import { obterIconeSvg, preencherIconesEstaticos } from "./icones.js";
 import {
+  animarEscalaRevelacao,
   aplicarEscalaRevelacao,
   aplicarEscalaRodada,
+  cancelarAnimacaoRevelacao,
+  capturarDimensoesElemento,
   renderizarDesenho,
 } from "./palco.js";
 
 const estado = {
   tela: "carregando",
-  tema: "claro",
+  revelado: false,
+  temaPreferido: "auto",
+  somAtivo: true,
   colecao: [],
   rodadas: [],
   indiceRodada: 0,
@@ -50,6 +70,12 @@ const estado = {
   rankingCorrompido: false,
 };
 
+let fitaMetrica = null;
+const mediaTemaSistema =
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
+
 const el = {
   subtitulo: document.getElementById("cabecalho-subtitulo"),
   placarCabecalho: document.getElementById("placar-cabecalho"),
@@ -57,6 +83,7 @@ const el = {
   indicadorPontos: document.getElementById("indicador-pontos"),
   btnComoJogar: document.getElementById("btn-como-jogar"),
   btnRanking: document.getElementById("btn-ranking"),
+  btnSom: document.getElementById("btn-som"),
   btnTema: document.getElementById("btn-tema"),
 
   telaCarregando: document.getElementById("tela-carregando"),
@@ -67,43 +94,34 @@ const el = {
   telaRodada: document.getElementById("tela-rodada"),
   alertaLimite: document.getElementById("alerta-limite"),
   textoLimite: document.getElementById("texto-limite"),
+  alertaExato: document.getElementById("alerta-exato"),
+  textoExato: document.getElementById("texto-exato"),
+  alertaTeto: document.getElementById("alerta-teto"),
+  legendaGabarito: document.getElementById("legenda-gabarito"),
   refNome: document.getElementById("ref-nome"),
   refAltura: document.getElementById("ref-altura"),
+  btnFichaRodadaRef: document.getElementById("btn-ficha-rodada-ref"),
   silhuetaRef: document.getElementById("silhueta-ref"),
+  alvoPapel: document.getElementById("alvo-papel"),
   alvoNome: document.getElementById("alvo-nome"),
   alvoPalpiteEtiqueta: document.getElementById("alvo-palpite-etiqueta"),
+  btnFichaRodadaAlvo: document.getElementById("btn-ficha-rodada-alvo"),
   silhuetaAlvo: document.getElementById("silhueta-alvo"),
+  gabaritoReal: document.getElementById("gabarito-real"),
+  blocoRegua: document.getElementById("bloco-regua"),
   palpiteValor: document.getElementById("palpite-valor"),
   reguaMinLabel: document.getElementById("regua-min-label"),
   reguaMaxLabel: document.getElementById("regua-max-label"),
   btnDiminuir: document.getElementById("btn-diminuir"),
   btnAumentar: document.getElementById("btn-aumentar"),
-  reguaInput: document.getElementById("regua-input"),
+  fitaJanela: document.getElementById("fita-janela"),
+  fitaFaixa: document.getElementById("fita-faixa"),
   btnConfirmar: document.getElementById("btn-confirmar"),
-
-  telaRevelacao: document.getElementById("tela-revelacao"),
-  alertaExato: document.getElementById("alerta-exato"),
-  textoExato: document.getElementById("texto-exato"),
-  alertaTeto: document.getElementById("alerta-teto"),
-  revRefNome: document.getElementById("rev-ref-nome"),
-  revRefAltura: document.getElementById("rev-ref-altura"),
-  revSilhuetaRef: document.getElementById("rev-silhueta-ref"),
-  revAlvoNome: document.getElementById("rev-alvo-nome"),
-  revAlvoReal: document.getElementById("rev-alvo-real"),
-  revSilhuetaPalpite: document.getElementById("rev-silhueta-palpite"),
-  revGabaritoReal: document.getElementById("rev-gabarito-real"),
+  blocoResultadoRodada: document.getElementById("bloco-resultado-rodada"),
   revPalpiteValor: document.getElementById("rev-palpite-valor"),
   revRealValor: document.getElementById("rev-real-valor"),
   revDiferencaValor: document.getElementById("rev-diferenca-valor"),
   revPontosValor: document.getElementById("rev-pontos-valor"),
-  fichaNome: document.getElementById("ficha-nome"),
-  fichaAno: document.getElementById("ficha-ano"),
-  fichaFotoBloco: document.getElementById("ficha-foto-bloco"),
-  fichaFoto: document.getElementById("ficha-foto"),
-  fichaFotoCredito: document.getElementById("ficha-foto-credito"),
-  fichaDescricao: document.getElementById("ficha-descricao"),
-  fichaContexto: document.getElementById("ficha-contexto"),
-  fichaFonte: document.getElementById("ficha-fonte"),
   btnProxima: document.getElementById("btn-proxima"),
 
   telaFim: document.getElementById("tela-fim"),
@@ -129,6 +147,20 @@ const el = {
   textoModalRankingErro: document.getElementById("texto-modal-ranking-erro"),
   rankingModalVazio: document.getElementById("ranking-modal-vazio"),
   listaRankingModal: document.getElementById("lista-ranking-modal"),
+
+  modalFicha: document.getElementById("modal-ficha"),
+  modalFichaTitulo: document.getElementById("modal-ficha-titulo"),
+  modalFichaAno: document.getElementById("modal-ficha-ano"),
+  modalFichaAltura: document.getElementById("modal-ficha-altura"),
+  modalFichaAvisoOculto: document.getElementById("modal-ficha-aviso-oculto"),
+  modalFichaFotoBloco: document.getElementById("modal-ficha-foto-bloco"),
+  modalFichaFoto: document.getElementById("modal-ficha-foto"),
+  modalFichaFotoCredito: document.getElementById("modal-ficha-foto-credito"),
+  modalFichaDescricao: document.getElementById("modal-ficha-descricao"),
+  modalFichaContexto: document.getElementById("modal-ficha-contexto"),
+  modalFichaFonte: document.getElementById("modal-ficha-fonte"),
+  btnFecharFicha: document.getElementById("btn-fechar-ficha"),
+  btnOkFicha: document.getElementById("btn-ok-ficha"),
 };
 
 function mostrarTela(nome) {
@@ -136,10 +168,9 @@ function mostrarTela(nome) {
   el.telaCarregando.hidden = nome !== "carregando";
   el.telaErro.hidden = nome !== "erro";
   el.telaRodada.hidden = nome !== "rodada";
-  el.telaRevelacao.hidden = nome !== "revelacao";
   el.telaFim.hidden = nome !== "fim";
 
-  el.placarCabecalho.hidden = nome !== "rodada" && nome !== "revelacao";
+  el.placarCabecalho.hidden = nome !== "rodada";
 }
 
 function atualizarCabecalhoPlacar() {
@@ -148,16 +179,103 @@ function atualizarCabecalhoPlacar() {
   el.indicadorPontos.textContent = `${formatarPontos(estado.pontuacaoTotal)} pts`;
 }
 
-function aplicarTema(tema) {
-  estado.tema = tema;
-  if (tema === "escuro") {
+function aplicarTema(temaPreferido, { persistir = false } = {}) {
+  estado.temaPreferido = temaPreferido;
+  const efetivo = resolverTemaEfetivo(
+    temaPreferido,
+    Boolean(mediaTemaSistema?.matches),
+  );
+
+  if (efetivo === "escuro") {
     document.documentElement.setAttribute("data-tema", "escuro");
-    el.btnTema.innerHTML = obterIconeSvg("sol");
-    el.btnTema.setAttribute("aria-label", "Mudar para tema claro");
   } else {
     document.documentElement.removeAttribute("data-tema");
+  }
+
+  if (temaPreferido === "auto") {
+    el.btnTema.innerHTML = obterIconeSvg("temaAuto");
+    el.btnTema.setAttribute(
+      "aria-label",
+      `Tema automático (sistema ${efetivo}). Clique para tema claro`,
+    );
+    el.btnTema.title = `Tema: Automático (${efetivo}) — clique para Claro`;
+  } else if (temaPreferido === "claro") {
+    el.btnTema.innerHTML = obterIconeSvg("sol");
+    el.btnTema.setAttribute("aria-label", "Tema claro. Clique para tema escuro");
+    el.btnTema.title = "Tema: Claro — clique para Escuro";
+  } else {
     el.btnTema.innerHTML = obterIconeSvg("lua");
-    el.btnTema.setAttribute("aria-label", "Mudar para tema escuro");
+    el.btnTema.setAttribute(
+      "aria-label",
+      "Tema escuro. Clique para tema automático",
+    );
+    el.btnTema.title = "Tema: Escuro — clique para Automático";
+  }
+
+  if (persistir) {
+    salvarTemaPreferido(temaPreferido);
+  }
+}
+
+function persistirPartidaAtual() {
+  if (estado.tela !== "rodada" || estado.rodadas.length === 0) {
+    return;
+  }
+  salvarPartidaEmAndamento(estado);
+}
+
+function aplicarSom(ativo, { persistir = false } = {}) {
+  estado.somAtivo = Boolean(ativo);
+  definirSomAtivo(estado.somAtivo);
+  el.btnSom.innerHTML = obterIconeSvg(estado.somAtivo ? "somLigado" : "somDesligado");
+  el.btnSom.setAttribute("aria-pressed", String(estado.somAtivo));
+  el.btnSom.setAttribute(
+    "aria-label",
+    estado.somAtivo ? "Desligar efeitos sonoros" : "Ligar efeitos sonoros",
+  );
+  el.btnSom.title = estado.somAtivo ? "Som ligado (clique para silenciar)" : "Som desligado (clique para ativar)";
+  if (persistir) {
+    salvarSomAtivo(estado.somAtivo);
+  }
+}
+
+function abrirModalFicha(objeto, { ocultarAlturaEFoto = false } = {}) {
+  if (!objeto) return;
+
+  el.modalFichaTitulo.textContent = objeto.nome;
+  el.modalFichaAno.textContent = objeto.ano;
+  el.modalFichaDescricao.textContent = objeto.descricao;
+  el.modalFichaContexto.textContent = objeto.contexto;
+
+  if (ocultarAlturaEFoto) {
+    el.modalFichaAltura.hidden = true;
+    el.modalFichaAltura.textContent = "";
+    el.modalFichaAvisoOculto.hidden = false;
+    el.modalFichaFoto.removeAttribute("src");
+    el.modalFichaFotoBloco.hidden = true;
+    el.modalFichaFonte.hidden = true;
+    el.modalFichaFonte.textContent = "";
+  } else {
+    el.modalFichaAltura.textContent = `Altura real: ${formatarAltura(objeto.alturaCm)}`;
+    el.modalFichaAltura.hidden = false;
+    el.modalFichaAvisoOculto.hidden = true;
+    el.modalFichaFonte.textContent = `Fonte da medida: ${objeto.fonte}`;
+    el.modalFichaFonte.hidden = false;
+
+    if (objeto.imagemReal) {
+      el.modalFichaFoto.src = objeto.imagemReal;
+      el.modalFichaFoto.alt = `Foto real de ${objeto.nome}`;
+      el.modalFichaFotoCredito.textContent = objeto.creditoImagem || "";
+      el.modalFichaFotoCredito.hidden = !objeto.creditoImagem;
+      el.modalFichaFotoBloco.hidden = false;
+    } else {
+      el.modalFichaFoto.removeAttribute("src");
+      el.modalFichaFotoBloco.hidden = true;
+    }
+  }
+
+  if (!el.modalFicha.open) {
+    el.modalFicha.showModal();
   }
 }
 
@@ -178,7 +296,7 @@ function atualizarAvisoLimite(noLimite, alturaRefCm) {
   el.alertaLimite.hidden = false;
 }
 
-function atualizarVisualPalpite(noLimite = null) {
+function atualizarVisualPalpite(noLimite = null, { tocarSom = false } = {}) {
   const rodada = obterRodadaAtual();
   if (!rodada) return;
 
@@ -190,8 +308,7 @@ function atualizarVisualPalpite(noLimite = null) {
 
   el.palpiteValor.textContent = textoAltura;
   el.alvoPalpiteEtiqueta.textContent = `Palpite: ${textoAltura}`;
-  el.reguaInput.value = String(Math.round(estado.posicaoRegua * 1000));
-  el.reguaInput.setAttribute("aria-valuetext", textoAltura);
+  fitaMetrica?.atualizarPosicao(estado.posicaoRegua, textoAltura, { tocarSom });
 
   aplicarEscalaRodada(
     el.silhuetaRef,
@@ -200,27 +317,64 @@ function atualizarVisualPalpite(noLimite = null) {
     palpiteCm,
   );
   atualizarAvisoLimite(noLimite, rodada.referencia.alturaCm);
+  persistirPartidaAtual();
 }
 
-async function abrirRodadaAtual() {
+async function abrirRodadaAtual({
+  preservarPosicao = false,
+  abrirJaRevelado = false,
+} = {}) {
+  cancelarAnimacaoRevelacao();
   const rodada = obterRodadaAtual();
   if (!rodada) return;
 
-  estado.posicaoRegua = POSICAO_INICIAL;
-  el.subtitulo.textContent = "Ajuste a régua para estimar a altura real";
+  estado.revelado = false;
+  if (!preservarPosicao) {
+    estado.posicaoRegua = POSICAO_INICIAL;
+  }
+  el.subtitulo.textContent = "Arraste a fita métrica para estimar a altura real";
   atualizarCabecalhoPlacar();
 
   const { referencia, alvo } = rodada;
   const { minimoCm, maximoCm } = obterLimitesRodada(referencia.alturaCm);
 
+  el.alertaLimite.hidden = true;
+  el.alertaExato.hidden = true;
+  el.alertaTeto.hidden = true;
+  el.legendaGabarito.hidden = true;
+  el.blocoRegua.hidden = false;
+  el.blocoResultadoRodada.hidden = true;
+
+  el.silhuetaAlvo.classList.remove("silhueta-suave");
+  el.gabaritoReal.classList.remove("pulso-exato");
+  el.gabaritoReal.hidden = true;
+
   el.refNome.textContent = referencia.nome;
   el.refAltura.textContent = formatarAltura(referencia.alturaCm);
+  el.alvoPapel.textContent = "Qual é a altura?";
   el.alvoNome.textContent = alvo.nome;
+  el.btnFichaRodadaRef.setAttribute(
+    "aria-label",
+    `Ver ficha técnica de ${referencia.nome}`,
+  );
+  el.btnFichaRodadaAlvo.setAttribute(
+    "aria-label",
+    `Ver ficha técnica de ${alvo.nome} (altura oculta)`,
+  );
   el.reguaMinLabel.textContent = `Mín: ${formatarAltura(minimoCm)}`;
   el.reguaMaxLabel.textContent = `Máx: ${formatarAltura(maximoCm)}`;
-  el.alertaLimite.hidden = true;
 
   mostrarTela("rodada");
+
+  const palpiteInicialCm = posicaoParaAlturaCm(
+    estado.posicaoRegua,
+    referencia.alturaCm,
+  );
+  fitaMetrica?.resetar(
+    referencia.alturaCm,
+    estado.posicaoRegua,
+    formatarAltura(palpiteInicialCm),
+  );
 
   await Promise.all([
     renderizarDesenho(
@@ -233,14 +387,26 @@ async function abrirRodadaAtual() {
       alvo.caminhoSvg,
       `Silhueta de ${alvo.nome}`,
     ),
+    renderizarDesenho(
+      el.gabaritoReal,
+      alvo.caminhoSvg,
+      `Gabarito na altura real de ${alvo.nome}`,
+    ),
   ]);
 
-  atualizarVisualPalpite(null);
+  if (abrirJaRevelado && rodada.palpiteCm !== null) {
+    revelarNaRodada(rodada, { animar: false });
+  } else {
+    atualizarVisualPalpite(null, { tocarSom: false });
+  }
 }
 
 async function confirmarPalpite() {
   const rodada = obterRodadaAtual();
-  if (!rodada) return;
+  if (!rodada || estado.revelado) return;
+
+  const dimRefInicio = capturarDimensoesElemento(el.silhuetaRef);
+  const dimAlvoInicio = capturarDimensoesElemento(el.silhuetaAlvo);
 
   const palpiteCm = posicaoParaAlturaCm(
     estado.posicaoRegua,
@@ -260,88 +426,82 @@ async function confirmarPalpite() {
       .map((r) => r.pontuacao),
   );
 
-  await abrirRevelacao(rodada);
+  revelarNaRodada(rodada, { dimRefInicio, dimAlvoInicio });
 }
 
-async function abrirRevelacao(rodada) {
+function revelarNaRodada(
+  rodada,
+  { dimRefInicio = null, dimAlvoInicio = null, animar = true } = {},
+) {
+  estado.revelado = true;
   el.subtitulo.textContent = "Compare seu palpite com o gabarito real";
   atualizarCabecalhoPlacar();
 
   const { referencia, alvo } = rodada;
 
+  el.alertaLimite.hidden = true;
   el.alertaExato.hidden = !rodada.acertouExato;
   if (rodada.acertouExato) {
     el.textoExato.textContent = `Palpite exato! Você acertou ${formatarAltura(alvo.alturaCm)} na mosca e somou 0,0 pontos nesta rodada.`;
   }
   el.alertaTeto.hidden = !rodada.atingiuTeto;
 
-  el.revRefNome.textContent = referencia.nome;
-  el.revRefAltura.textContent = formatarAltura(referencia.alturaCm);
-  el.revAlvoNome.textContent = alvo.nome;
-  el.revAlvoReal.textContent = `Real: ${formatarAltura(alvo.alturaCm)}`;
+  el.legendaGabarito.hidden = false;
+  el.alvoPapel.textContent = "Comparação";
+  el.alvoPalpiteEtiqueta.textContent = `Real: ${formatarAltura(alvo.alturaCm)}`;
+  el.btnFichaRodadaAlvo.setAttribute(
+    "aria-label",
+    `Ver ficha técnica completa de ${alvo.nome}`,
+  );
 
   el.revPalpiteValor.textContent = formatarAltura(rodada.palpiteCm);
   el.revRealValor.textContent = formatarAltura(alvo.alturaCm);
   el.revDiferencaValor.textContent = formatarPercentual(rodada.diferencaPercentual);
   el.revPontosValor.textContent = `${formatarPontos(rodada.pontuacao)} pts`;
 
-  el.fichaNome.textContent = alvo.nome;
-  el.fichaAno.textContent = alvo.ano;
-  el.fichaDescricao.textContent = alvo.descricao;
-  el.fichaContexto.textContent = alvo.contexto;
-  el.fichaFonte.textContent = `Fonte da medida: ${alvo.fonte}`;
-
-  if (alvo.imagemReal) {
-    el.fichaFoto.src = alvo.imagemReal;
-    el.fichaFoto.alt = `Foto real de ${alvo.nome}`;
-    el.fichaFotoCredito.textContent = alvo.creditoImagem || "";
-    el.fichaFotoCredito.hidden = !alvo.creditoImagem;
-    el.fichaFotoBloco.hidden = false;
-  } else {
-    el.fichaFoto.removeAttribute("src");
-    el.fichaFotoBloco.hidden = true;
-  }
-
   const ehUltima = estado.indiceRodada === TOTAL_RODADAS - 1;
   el.btnProxima.textContent = ehUltima
     ? "Ver resultado da partida"
     : "Próxima rodada";
 
-  mostrarTela("revelacao");
+  el.blocoRegua.hidden = true;
+  el.blocoResultadoRodada.hidden = false;
 
-  await Promise.all([
-    renderizarDesenho(
-      el.revSilhuetaRef,
-      referencia.caminhoSvg,
-      `Silhueta de ${referencia.nome}`,
-    ),
-    renderizarDesenho(
-      el.revSilhuetaPalpite,
-      alvo.caminhoSvg,
-      `Seu palpite para ${alvo.nome}`,
-    ),
-    renderizarDesenho(
-      el.revGabaritoReal,
-      alvo.caminhoSvg,
-      `Gabarito na altura real de ${alvo.nome}`,
-    ),
-  ]);
+  el.silhuetaAlvo.classList.add("silhueta-suave");
+  el.gabaritoReal.classList.remove("pulso-exato");
+  el.gabaritoReal.hidden = false;
 
-  aplicarEscalaRevelacao(
-    el.revSilhuetaRef,
-    el.revSilhuetaPalpite,
-    el.revGabaritoReal,
-    referencia.alturaCm,
-    rodada.palpiteCm,
-    alvo.alturaCm,
-  );
-
-  el.revGabaritoReal.classList.remove("pulso-exato");
-  if (rodada.acertouExato) {
-    void el.revGabaritoReal.offsetWidth;
-    el.revGabaritoReal.classList.add("pulso-exato");
+  if (animar) {
+    tocarAnimacaoRevelacao(rodada.acertouExato);
+    animarEscalaRevelacao({
+      elRef: el.silhuetaRef,
+      elPalpite: el.silhuetaAlvo,
+      elGabarito: el.gabaritoReal,
+      alturaRefCm: referencia.alturaCm,
+      palpiteCm: rodada.palpiteCm,
+      realCm: alvo.alturaCm,
+      dimRefInicio,
+      dimAlvoInicio,
+      duracaoMs: 700,
+      aoConcluir: () => {
+        if (rodada.acertouExato) {
+          void el.gabaritoReal.offsetWidth;
+          el.gabaritoReal.classList.add("pulso-exato");
+        }
+      },
+    });
+  } else {
+    aplicarEscalaRevelacao(
+      el.silhuetaRef,
+      el.silhuetaAlvo,
+      el.gabaritoReal,
+      referencia.alturaCm,
+      rodada.palpiteCm,
+      alvo.alturaCm,
+    );
   }
 
+  persistirPartidaAtual();
   el.btnProxima.focus();
 }
 
@@ -469,6 +629,7 @@ function abrirFimDePartida() {
     el.listaResumoRodadas.appendChild(li);
   }
 
+  limparPartidaEmAndamento();
   mostrarTela("fim");
   if (podeEntrar) {
     el.inputApelido.focus();
@@ -512,15 +673,48 @@ async function inicializar() {
   preencherIconesEstaticos();
   el.btnDiminuir.innerHTML = obterIconeSvg("menos");
   el.btnAumentar.innerHTML = obterIconeSvg("mais");
-  aplicarTema("claro");
+  aplicarTema(lerTemaPreferido(), { persistir: false });
+  aplicarSom(somEstaAtivo(), { persistir: false });
 
-  el.fichaFoto.addEventListener("error", () => {
-    el.fichaFotoBloco.hidden = true;
+  mediaTemaSistema?.addEventListener?.("change", () => {
+    if (estado.temaPreferido === "auto") {
+      aplicarTema("auto", { persistir: false });
+    }
+  });
+
+  el.modalFichaFoto.addEventListener("error", () => {
+    el.modalFichaFotoBloco.hidden = true;
+  });
+
+  el.btnSom.addEventListener("click", () => {
+    const proximo = !estado.somAtivo;
+    aplicarSom(proximo, { persistir: true });
+    if (proximo) {
+      tocarCliqueRegua(true);
+    }
   });
 
   el.btnTema.addEventListener("click", () => {
-    aplicarTema(estado.tema === "claro" ? "escuro" : "claro");
+    aplicarTema(proximoTema(estado.temaPreferido), { persistir: true });
   });
+
+  el.btnFichaRodadaRef.addEventListener("click", () => {
+    const rodada = obterRodadaAtual();
+    if (rodada) abrirModalFicha(rodada.referencia, { ocultarAlturaEFoto: false });
+  });
+
+  el.btnFichaRodadaAlvo.addEventListener("click", () => {
+    const rodada = obterRodadaAtual();
+    if (rodada) abrirModalFicha(rodada.alvo, { ocultarAlturaEFoto: !estado.revelado });
+  });
+
+  function fecharModalFicha() {
+    if (el.modalFicha.open) {
+      el.modalFicha.close();
+    }
+  }
+  el.btnFecharFicha.addEventListener("click", fecharModalFicha);
+  el.btnOkFicha.addEventListener("click", fecharModalFicha);
 
   el.btnComoJogar.addEventListener("click", abrirModalInstrucoes);
   el.btnFecharInstrucoes.addEventListener("click", fecharModalInstrucoes);
@@ -584,13 +778,6 @@ async function inicializar() {
     );
   });
 
-  el.reguaInput.addEventListener("input", () => {
-    const pos = Number(el.reguaInput.value) / 1000;
-    estado.posicaoRegua = pos;
-    const noLimite = pos <= 0 ? "min" : pos >= 1 ? "max" : null;
-    atualizarVisualPalpite(noLimite);
-  });
-
   function ajustarPasso(direcao, rapido = false) {
     const passo = rapido ? PASSO_RAPIDO : PASSO_PADRAO;
     const { posicao, noLimite } = aplicarPassoRegua(
@@ -599,15 +786,30 @@ async function inicializar() {
       passo,
     );
     estado.posicaoRegua = posicao;
-    atualizarVisualPalpite(noLimite);
+    atualizarVisualPalpite(noLimite, { tocarSom: true });
   }
+
+  fitaMetrica = criarFitaMetrica({
+    janelaEl: el.fitaJanela,
+    faixaEl: el.fitaFaixa,
+    aoMudar: (posicao, noLimite, opcoes) => {
+      estado.posicaoRegua = posicao;
+      atualizarVisualPalpite(noLimite, opcoes);
+    },
+    aoCruzarMarcacao: (principal) => {
+      tocarCliqueRegua(principal);
+    },
+    aoConfirmar: confirmarPalpite,
+    aoTeclaPasso: ajustarPasso,
+  });
 
   el.btnDiminuir.addEventListener("click", (ev) => ajustarPasso(-1, ev.shiftKey));
   el.btnAumentar.addEventListener("click", (ev) => ajustarPasso(1, ev.shiftKey));
 
   document.addEventListener("keydown", (ev) => {
-    if (estado.tela !== "rodada") return;
-    if (ev.target === el.reguaInput) return;
+    if (estado.tela !== "rodada" || estado.revelado) return;
+    if (el.modalFicha.open || el.modalInstrucoes.open || el.modalRanking.open) return;
+    if (ev.target === el.fitaJanela) return;
 
     if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") {
       ev.preventDefault();
@@ -618,24 +820,11 @@ async function inicializar() {
     } else if (ev.key === "Home") {
       ev.preventDefault();
       estado.posicaoRegua = 0;
-      atualizarVisualPalpite("min");
+      atualizarVisualPalpite("min", { tocarSom: true });
     } else if (ev.key === "End") {
       ev.preventDefault();
       estado.posicaoRegua = 1;
-      atualizarVisualPalpite("max");
-    }
-  });
-
-  el.reguaInput.addEventListener("keydown", (ev) => {
-    if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") {
-      ev.preventDefault();
-      ajustarPasso(-1, ev.shiftKey);
-    } else if (ev.key === "ArrowRight" || ev.key === "ArrowUp") {
-      ev.preventDefault();
-      ajustarPasso(1, ev.shiftKey);
-    } else if (ev.key === "Enter") {
-      ev.preventDefault();
-      confirmarPalpite();
+      atualizarVisualPalpite("max", { tocarSom: true });
     }
   });
 
@@ -646,14 +835,14 @@ async function inicializar() {
 
   window.addEventListener("resize", () => {
     const rodada = obterRodadaAtual();
-    if (!rodada) return;
-    if (estado.tela === "rodada") {
+    if (!rodada || estado.tela !== "rodada") return;
+    if (!estado.revelado) {
       atualizarVisualPalpite(null);
-    } else if (estado.tela === "revelacao" && rodada.palpiteCm != null) {
+    } else if (rodada.palpiteCm != null) {
       aplicarEscalaRevelacao(
-        el.revSilhuetaRef,
-        el.revSilhuetaPalpite,
-        el.revGabaritoReal,
+        el.silhuetaRef,
+        el.silhuetaAlvo,
+        el.gabaritoReal,
         rodada.referencia.alturaCm,
         rodada.palpiteCm,
         rodada.alvo.alturaCm,
@@ -677,6 +866,18 @@ async function carregarEIniciar() {
     return;
   }
   estado.colecao = resultado.colecao;
+  const partidaSalva = restaurarPartidaEmAndamento(estado.colecao);
+  if (partidaSalva) {
+    estado.rodadas = partidaSalva.rodadas;
+    estado.indiceRodada = partidaSalva.indiceRodada;
+    estado.posicaoRegua = partidaSalva.posicaoRegua;
+    estado.pontuacaoTotal = partidaSalva.pontuacaoTotal;
+    await abrirRodadaAtual({
+      preservarPosicao: true,
+      abrirJaRevelado: partidaSalva.revelado,
+    });
+    return;
+  }
   await iniciarNovaPartida();
 }
 

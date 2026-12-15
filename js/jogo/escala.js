@@ -63,3 +63,21 @@ export function calcularDimensoesPalcoPx(
     return { alturaPx, larguraPx };
   });
 }
+
+export function curvaEaseInOut(progresso) {
+  const t = Math.max(0, Math.min(1, Number(progresso) || 0));
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+export function interpolarDimensao(inicio, fim, progresso) {
+  const k = curvaEaseInOut(progresso);
+  const h0 = Number(inicio?.alturaPx) || 0;
+  const h1 = Number(fim?.alturaPx) || 0;
+  const w0 = Number(inicio?.larguraPx) || 0;
+  const w1 = Number(fim?.larguraPx) || 0;
+
+  return {
+    alturaPx: Math.round((h0 + (h1 - h0) * k) * 10) / 10,
+    larguraPx: Math.round((w0 + (w1 - w0) * k) * 10) / 10,
+  };
+}

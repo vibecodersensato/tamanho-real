@@ -8,6 +8,8 @@ import {
 import {
   alturaCmParaPosicao,
   aplicarPassoRegua,
+  calcularPosicaoPorDeslocamento,
+  gerarMarcacoesFita,
   obterLimitesRodada,
   PASSO_PADRAO,
   PASSO_RAPIDO,
@@ -17,6 +19,8 @@ import {
 import {
   calcularAlturasPalcoPx,
   calcularDimensoesPalcoPx,
+  curvaEaseInOut,
+  interpolarDimensao,
 } from "../js/jogo/escala.js";
 
 describe("formatacao", () => {
@@ -74,6 +78,29 @@ describe("regua", () => {
     assert.equal(limiteMax.posicao, 1);
     assert.equal(limiteMax.noLimite, "max");
   });
+
+  it("gera marcações graduadas da fita métrica e converte arraste horizontal para posição", () => {
+    const marcacoes = gerarMarcacoesFita(100, 100);
+    assert.equal(marcacoes.length, 101);
+    assert.equal(marcacoes[0].tipo, "principal");
+    assert.ok(Math.abs(marcacoes[0].alturaCm - 10) < 0.001);
+    assert.equal(marcacoes[50].tipo, "principal");
+    assert.ok(Math.abs(marcacoes[50].alturaCm - 100) < 0.001);
+    assert.equal(marcacoes[100].tipo, "principal");
+    assert.ok(Math.abs(marcacoes[100].alturaCm - 1000) < 0.001);
+    assert.equal(marcacoes[5].tipo, "media");
+    assert.equal(marcacoes[1].tipo, "menor");
+
+    // Arrastar a fita para a esquerda (-160px de 1600px) avança +0.10
+    const avancou = calcularPosicaoPorDeslocamento(0.5, -160, 1600);
+    assert.equal(avancou.posicao, 0.6);
+    assert.equal(avancou.noLimite, null);
+
+    // Arrastar além da borda direita trava no mínimo
+    const min = calcularPosicaoPorDeslocamento(0.1, 400, 1600);
+    assert.equal(min.posicao, 0);
+    assert.equal(min.noLimite, "min");
+  });
 });
 
 describe("escala", () => {
@@ -126,5 +153,20 @@ describe("escala", () => {
     assert.ok(dimRef.larguraPx <= 200.5);
     assert.ok(Math.abs(dimPalpite.larguraPx / dimPalpite.alturaPx - proporcaoGameBoy) < 0.02);
     assert.ok(Math.abs(dimReal.alturaPx / dimPalpite.alturaPx - 14.8 / 11.4) < 0.02);
+  });
+
+  it("interpola dimensões da revelação com curva ease-in-out (devagar-rápido-devagar)", () => {
+    assert.equal(curvaEaseInOut(0), 0);
+    assert.equal(curvaEaseInOut(0.5), 0.5);
+    assert.equal(curvaEaseInOut(1), 1);
+    // Começa devagar e desacelera no final
+    assert.ok(curvaEaseInOut(0.2) < 0.1);
+    assert.ok(curvaEaseInOut(0.8) > 0.9);
+
+    const inicio = { alturaPx: 100, larguraPx: 50 };
+    const fim = { alturaPx: 200, larguraPx: 100 };
+    assert.deepEqual(interpolarDimensao(inicio, fim, 0), inicio);
+    assert.deepEqual(interpolarDimensao(inicio, fim, 0.5), { alturaPx: 150, larguraPx: 75 });
+    assert.deepEqual(interpolarDimensao(inicio, fim, 1), fim);
   });
 });
