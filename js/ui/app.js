@@ -81,6 +81,7 @@ const el = {
   placarCabecalho: document.getElementById("placar-cabecalho"),
   indicadorRodada: document.getElementById("indicador-rodada"),
   indicadorPontos: document.getElementById("indicador-pontos"),
+  btnReiniciar: document.getElementById("btn-reiniciar"),
   btnComoJogar: document.getElementById("btn-como-jogar"),
   btnRanking: document.getElementById("btn-ranking"),
   btnSom: document.getElementById("btn-som"),
@@ -161,6 +162,11 @@ const el = {
   modalFichaFonte: document.getElementById("modal-ficha-fonte"),
   btnFecharFicha: document.getElementById("btn-fechar-ficha"),
   btnOkFicha: document.getElementById("btn-ok-ficha"),
+
+  modalReiniciar: document.getElementById("modal-reiniciar"),
+  btnFecharReiniciar: document.getElementById("btn-fechar-reiniciar"),
+  btnCancelarReiniciar: document.getElementById("btn-cancelar-reiniciar"),
+  btnConfirmarReiniciar: document.getElementById("btn-confirmar-reiniciar"),
 };
 
 function mostrarTela(nome) {
@@ -171,6 +177,7 @@ function mostrarTela(nome) {
   el.telaFim.hidden = nome !== "fim";
 
   el.placarCabecalho.hidden = nome !== "rodada";
+  el.btnReiniciar.hidden = nome !== "rodada";
 }
 
 function atualizarCabecalhoPlacar() {
@@ -650,6 +657,12 @@ function avancarRodada() {
   abrirRodadaAtual();
 }
 
+async function reiniciarPartida() {
+  cancelarAnimacaoRevelacao();
+  limparPartidaEmAndamento();
+  await iniciarNovaPartida();
+}
+
 async function iniciarNovaPartida() {
   const sorteio = sortearPartida(estado.colecao, { totalRodadas: TOTAL_RODADAS });
   if (!sorteio.ok) {
@@ -718,6 +731,30 @@ async function inicializar() {
   }
   el.btnFecharFicha.addEventListener("click", fecharModalFicha);
   el.btnOkFicha.addEventListener("click", fecharModalFicha);
+
+  el.btnReiniciar.addEventListener("click", () => {
+    if (estado.tela !== "rodada") return;
+    const jaTemProgresso = estado.indiceRodada > 0 || estado.revelado;
+    if (!jaTemProgresso) {
+      reiniciarPartida();
+      return;
+    }
+    if (!el.modalReiniciar.open) {
+      el.modalReiniciar.showModal();
+    }
+  });
+
+  function fecharModalReiniciar() {
+    if (el.modalReiniciar.open) {
+      el.modalReiniciar.close();
+    }
+  }
+  el.btnFecharReiniciar.addEventListener("click", fecharModalReiniciar);
+  el.btnCancelarReiniciar.addEventListener("click", fecharModalReiniciar);
+  el.btnConfirmarReiniciar.addEventListener("click", () => {
+    fecharModalReiniciar();
+    reiniciarPartida();
+  });
 
   el.btnComoJogar.addEventListener("click", abrirModalInstrucoes);
   el.btnFecharInstrucoes.addEventListener("click", fecharModalInstrucoes);
@@ -811,7 +848,14 @@ async function inicializar() {
 
   document.addEventListener("keydown", (ev) => {
     if (estado.tela !== "rodada" || estado.revelado) return;
-    if (el.modalFicha.open || el.modalInstrucoes.open || el.modalRanking.open) return;
+    if (
+      el.modalFicha.open ||
+      el.modalInstrucoes.open ||
+      el.modalRanking.open ||
+      el.modalReiniciar.open
+    ) {
+      return;
+    }
     if (ev.target === el.fitaJanela) return;
 
     if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") {

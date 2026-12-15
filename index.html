@@ -41,6 +41,18 @@
 
         <button
           type="button"
+          id="btn-reiniciar"
+          class="btn-cabecalho"
+          aria-label="Reiniciar partida a partir da primeira rodada"
+          title="Reiniciar partida"
+          hidden
+        >
+          <span data-icone="reiniciar" aria-hidden="true"></span>
+          <span class="btn-cabecalho-texto">Reiniciar</span>
+        </button>
+
+        <button
+          type="button"
           id="btn-como-jogar"
           class="btn-cabecalho"
           aria-label="Abrir instruções de como jogar"
@@ -417,6 +429,34 @@
       <div class="dialogo-rodape">
         <button type="button" id="btn-ok-ficha" class="btn-primario btn-largura-total">
           Fechar ficha
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Diálogo: Confirmar reinício da partida -->
+    <dialog id="modal-reiniciar" class="dialogo" aria-labelledby="titulo-modal-reiniciar">
+      <div class="dialogo-cabecalho">
+        <h2 id="titulo-modal-reiniciar" class="dialogo-titulo">Reiniciar partida?</h2>
+        <button
+          type="button"
+          id="btn-fechar-reiniciar"
+          class="btn-icone"
+          aria-label="Cancelar reinício"
+        >
+          <span data-icone="fechar" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialogo-corpo">
+        <p>
+          O andamento desta partida será descartado (sem entrar no ranking) e novas <strong>10 rodadas</strong> serão sorteadas a partir da 1ª rodada.
+        </p>
+      </div>
+      <div class="dialogo-rodape dialogo-acoes-duplas">
+        <button type="button" id="btn-cancelar-reiniciar" class="btn-secundario">
+          Continuar partida
+        </button>
+        <button type="button" id="btn-confirmar-reiniciar" class="btn-primario">
+          Começar do zero
         </button>
       </div>
     </dialog>

@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
+## [Não lançado]
+
+### Adicionado
+
+- Botão "Reiniciar" no cabeçalho durante a partida (com diálogo de confirmação quando já há progresso) para descartar a partida em andamento e começar uma nova a partir da 1ª rodada.
+
 ## [1.1.1] - 2026-12-15
 
 ### Alterado

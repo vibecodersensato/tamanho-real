@@ -1163,3 +1163,31 @@ input {
 .dialogo-rodape {
   margin-top: var(--espaco-lg);
 }
+
+.dialogo-acoes-duplas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-sm);
+}
+
+.btn-secundario {
+  min-height: 52px;
+  padding: 0 var(--espaco-md);
+  border-radius: var(--raio-md);
+  border: 1px solid var(--cor-border);
+  background-color: var(--cor-surface-card);
+  color: var(--cor-primary);
+  font-size: var(--texto-label-lg);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-sm);
+  transition: background-color var(--transicao-estado), border-color var(--transicao-estado);
+}
+
+.btn-secundario:hover {
+  background-color: var(--cor-surface-subtle);
+  border-color: var(--cor-primary);
+}
