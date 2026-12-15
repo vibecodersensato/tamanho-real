@@ -6,6 +6,11 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ### Adicionado
 
+- Partida jogável completa de 10 rodadas com sorteio proporcional (até 10×), exibição lado a lado na mesma linha de chão e formatação automática em centímetros e metros.
+- Régua logarítmica acessível (0,1× a 10×) operável por arraste, botões `−`/`+` e teclado, com altura estimada em tempo real e aviso nos limites.
+- Tela de revelação comparando a silhueta do palpite com o gabarito verde na altura real, diferença percentual, pontuação da rodada (teto de 100,0 pontos) e ficha histórica com fonte e foto real opcional.
+- Tela de fim de partida com pontuação total somada, resumo das 10 rodadas e botão para jogar novamente.
+- Sistema visual responsivo claro e escuro com fontes locais (`Instrument Sans` e `Red Hat Mono`) e ícones SVG próprios.
 - Carregamento da coleção de objetos a partir de pacotes registrados por caminhos relativos, permitindo expandir a coleção sem alterar as regras do jogo.
 - Validação automática de completude, duplicidade e segurança dos objetos e contornos vetoriais, com avisos de diagnóstico no console e suporte opcional a foto real com crédito.
 - Pacote inicial com 20 objetos clássicos da história da tecnologia, contornos vetoriais autorais sem marcas e pastas de fotos reais candidatas em domínio público ou licença livre.

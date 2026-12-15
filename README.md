@@ -7,14 +7,17 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 ## Para quem é
 
 - **Curiosos por história da tecnologia:** para visualizar o tamanho real de máquinas históricas e atuais de forma leve, sem precisar decorar datas.
-- **Quem disputa o topo do ranking:** para testar a precisão dos palpites rodada a rodada e acompanhar as 10 melhores pontuações no próprio aparelho.
+- **Quem disputa o topo do ranking:** para testar a precisão dos palpites rodada a rodada e acompanhar as melhores pontuações no próprio aparelho.
 - **Quem cuida da coleção de objetos:** para acrescentar novos pacotes de objetos, contornos e fotos reais sem precisar alterar as regras do jogo.
 
 ## Funcionalidades
 
-- **Coleção por pacotes:** agora é possível organizar e carregar objetos a partir de pacotes independentes, adicionando novos pacotes sem alterar as regras do jogo.
-- **Validação automática da coleção:** cada objeto é conferido no carregamento (altura positiva, ano, descrição, contexto histórico, fonte verificada e contorno vetorial), descartando itens incompletos com aviso claro no console e tratando fotos reais como opcionais.
-- **Pacote inicial de 20 clássicos da tecnologia:** inclui 20 objetos com fontes verificadas, contornos vetoriais sem logotipos e pastas com fotos reais candidatas em domínio público ou licença livre para curadoria da ficha.
+- **Partida completa de 10 rodadas:** sorteia 10 pares proporcionais (razão máxima de 10x, sem cronômetro e sem repetições excessivas) e exibe os dois objetos lado a lado sobre a mesma linha de chão.
+- **Régua acessível de palpite (0,1× a 10×):** ajuste a altura estimada arrastando por toque ou mouse, usando os botões `−` e `+` ou pelas setas do teclado (com `Shift` para passos maiores), com medida atualizada em tempo real e aviso claro ao atingir os limites.
+- **Revelação com gabarito e ficha histórica:** compara sua silhueta com o gabarito verde na altura verdadeira, exibe a diferença percentual e os pontos da rodada (limitados a `100,0`) e apresenta a ficha histórica com fonte verificada e foto real opcional.
+- **Resultado final e nova partida:** soma as 10 rodadas (`0,0` a `1000,0`; quanto menor, melhor), exibe o resumo de cada rodada e permite começar uma nova partida imediatamente.
+- **Tema claro e escuro de alto contraste:** fontes locais e alternador de tema no cabeçalho, adaptado de celulares a telas grandes.
+- **Coleção extensível por pacotes:** organização em pastas autocontidas por objeto (`detalhes.md`, `contorno.svg` e `imagens/`) com validação automática no carregamento.
 
 ## Tecnologias
 
@@ -25,10 +28,14 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 ## Estrutura do projeto
 
-    assets/      Logo oficial do jogo
+    index.html   Página principal do jogo
+    assets/      Logo oficial e fontes locais (Instrument Sans e Red Hat Mono)
+    css/         Fontes, tokens de tema claro/escuro e estilos responsivos
     js/colecao/  Parser, validador e carregador de pacotes por caminhos relativos
+    js/jogo/     Regras puras de formatação, régua logarítmica, escala, pontuação e sorteio
+    js/ui/       Palco proporcional de silhuetas/gabarito, ícones SVG e controle das telas
     pacotes/     Lista de pacotes e pastas autocontidas por objeto (detalhes.md, contorno.svg e imagens/)
-    tests/       Testes automatizados das regras da coleção
+    tests/       Testes automatizados das regras da coleção e da partida
 
 ## Como rodar
 
