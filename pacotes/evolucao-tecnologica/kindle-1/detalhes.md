@@ -8,5 +8,5 @@
 - fonte: Amazon Kindle 1st Generation User's Guide (7,5 in / 19,1 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.webp
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: s2982.pcdn.co / slashgear.com / filelem.com

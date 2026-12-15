@@ -8,5 +8,5 @@
 - fonte: Sony Computer Entertainment (301 mm / 30,1 cm na posição vertical)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.webp, imagens/03.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: down-my.img.susercontent.com / http2.mlstatic.com / i.etsystatic.com

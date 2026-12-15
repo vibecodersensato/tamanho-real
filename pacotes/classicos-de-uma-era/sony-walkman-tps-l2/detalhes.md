@@ -8,5 +8,5 @@
 - fonte: Sony TPS-L2 Service Manual / MoMA (133,5 mm / 13,4 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.webp, imagens/03.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: cdna.artstation.com / images.squarespace-cdn.com / i.etsystatic.com

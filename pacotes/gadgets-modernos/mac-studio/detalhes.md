@@ -8,5 +8,5 @@
 - fonte: Apple — Especificações técnicas oficiais (95 mm / 9,5 cm de altura)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.png, imagens/03.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikipedia / cdn.shoplightspeed.com / notebookcheck.net

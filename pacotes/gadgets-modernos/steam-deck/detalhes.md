@@ -7,6 +7,6 @@
 - contexto: Lançado pela Valve, provou que bibliotecas inteiras de jogos de computador podem rodar com fluidez em um aparelho de mão.
 - fonte: Valve — Especificações técnicas oficiais (117 mm / 11,7 cm de altura)
 - svg: contorno.svg
-- imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.webp, imagens/03.webp
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikipedia / xivri.com

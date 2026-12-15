@@ -7,6 +7,6 @@
 - contexto: Inventada por Herman Hollerith para o Censo dos EUA de 1890, reduziu de 8 para 2 anos a apuração dos dados e deu origem à empresa que viria a se tornar a IBM.
 - fonte: Smithsonian NMAH — Tabuladora de Hollerith do Censo de 1890 (55 in / 139,7 cm de altura)
 - svg: contorno.svg
-- imagem: imagens/01.webp
-- imagens: imagens/01.webp, imagens/02.jpg, imagens/03.png
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: th-thumbnailer.cdn-si-edu.com / collections-media.thehenryford.org / blog.sscsinc.com

@@ -8,5 +8,5 @@
 - fonte: Harvard Collection of Historical Scientific Instruments (8 ft / 2,40 m)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.webp
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikipedia / upload.wikimedia.org / cdn.britannica.com

@@ -7,6 +7,6 @@
 - contexto: Popularizou a computação de bolso com o sistema de escrita Graffiti e sincronização rápida com o computador, abrindo caminho para os smartphones.
 - fonte: U.S. Robotics Pilot 1000 Handbook (4,7 in / 11,9 cm)
 - svg: contorno.svg
-- imagem: imagens/01.webp
-- imagens: imagens/01.webp, imagens/02.jpg, imagens/03.jpg
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: cultura-informatica.com / cdn.arstechnica.net / mmsns.qpic.cn

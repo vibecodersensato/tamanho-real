@@ -7,6 +7,6 @@
 - contexto: Trouxe armazenamento SSD ultrarrápido e controle com resposta tátil avançada, destacando-se pelo porte alto para dissipação térmica silenciosa.
 - fonte: Sony Interactive Entertainment (390 mm / 39,0 cm na vertical)
 - svg: contorno.svg
-- imagem: imagens/01.png
-- imagens: imagens/01.png, imagens/02.webp, imagens/03.jpg
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: Wikipedia / maxgaming.com / theodist.com

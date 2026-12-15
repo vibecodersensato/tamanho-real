@@ -8,5 +8,5 @@
 - fonte: Apple iPod (1st generation) Technical Specifications (102 mm / 10,2 cm)
 - svg: contorno.svg
 - imagem: imagens/01.jpg
-- imagens: imagens/01.jpg, imagens/02.webp, imagens/03.png
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: arigato-ipod.com / images.squarespace-cdn.com / img.appledb.dev

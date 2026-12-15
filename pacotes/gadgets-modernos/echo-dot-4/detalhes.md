@@ -7,6 +7,6 @@
 - contexto: Abandonou o formato de disco plano das gerações anteriores e popularizou ainda mais os assistentes de voz em quartos e escritórios.
 - fonte: Amazon — Especificações técnicas oficiais (89 mm / 8,9 cm de altura)
 - svg: contorno.svg
-- imagem: imagens/01.webp
-- imagens: imagens/01.webp, imagens/02.jpg, imagens/03.webp
+- imagem: imagens/01.jpg
+- imagens: imagens/01.jpg, imagens/02.jpg, imagens/03.jpg
 - credito_imagem: ryans.com / cdn.ecoustics.com / yohohongkong.com
