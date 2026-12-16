@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
+## [2.2.0] - 2026-12-16
+
+### Adicionado
+
+- Carregamento instantâneo da coleção em uma única requisição HTTP via catálogo compilado (`catalogo.json`, ~78 KB com os 5 pacotes, 71 fichas e 71 contornos vetoriais) com pré-cache automático dos SVGs no palco e fallback paralelo transparente para carregamento por pastas.
+
+### Alterado
+
+- Sorteio de rodadas aprimorado: garante 20 objetos 100% distintos na mesma partida (nenhum objeto se repete entre referência e palpite) sempre que houver 20 ou mais itens selecionados, com distribuição uniforme entre pacotes e épocas (removendo o viés pelos extremos de altura) e fallback inteligente priorizando inéditos em pacotes individuais menores.
+- Tela da rodada adaptada para ocupar toda a altura útil da tela sem rolagem (no computador e no celular), expandindo dinamicamente o palco dos objetos com folga física acima das silhuetas e ancorando a fita métrica e o botão **Confirmar palpite** próximos da base.
+- Tela **Escolha as coleções** mais compacta, exibindo os 5 pacotes em 3 colunas no computador (2 linhas sem rolagem) com vitrines e espaçamentos proporcionais.
+
+### Corrigido
+
+- Efeitos sonoros no celular agora tocam mesmo com a chave física de modo silencioso ligada quando o som do jogo está ativo (usando sessão de áudio `playback` no iOS 17+ e desbloqueio por gesto no primeiro toque).
+- Corrigida a medição inicial da altura do palco flexível ao recarregar a página para preservar sempre o respiro acima dos objetos.
+
 ## [2.1.0] - 2026-12-15
 
 ### Adicionado

@@ -16,7 +16,8 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 - **Tela dedicada de seleção de coleções:** ao iniciar ou reiniciar uma partida, escolha uma, várias ou **Todos os pacotes** (padrão) em cartões visuais com prévia de silhuetas reais, contagem de objetos e período histórico coberto, com botão **Voltar à partida** caso desista de reiniciar.
 - **Coleção com 71 objetos em 5 pacotes cronológicos:** *Antes do Computador* (13 inventos, `200 a.C.–1923`), *Relíquias Históricas* (13 objetos, `1941–1976`), *Clássicos de uma Era* (18 objetos, `1963–1989`), *Evolução Tecnológica* (14 objetos, `1990–2015`) e *Gadgets Modernos* (13 objetos, `2017–2024`), todos com contornos vetoriais vazados sem marcas, fontes verificadas e 3 fotos reais otimizadas em pastas autocontidas.
-- **Carregamento com barra de progresso:** exibe o avanço real da leitura dos pacotes e validação dos desenhos ao abrir o jogo.
+- **Carregamento instantâneo com barra de progresso:** abre os 5 pacotes, 71 fichas e 71 contornos em uma única requisição (`catalogo.json`), mantendo o carregamento paralelo por pastas como fallback automático ao testar novos pacotes.
+- **Sorteio equilibrado sem repetições:** garante 20 objetos únicos por partida sempre que houver 20 ou mais itens selecionados, combinando livremente objetos do mesmo pacote ou de épocas distantes dentro da escala da régua.
 - **Fita métrica deslizante com som tátil (0,1× a 10×):** ajuste a altura estimada arrastando a fita métrica horizontal sob o ponteiro central fixo (com largura total no celular, inércia suave, ganho adaptativo e vibração sutil), usando os botões `−`/`+` ou as setas do teclado, com cliques táteis e botão de som no cabeçalho.
 - **Revelação animada no próprio palco com impacto no placar:** ao confirmar o palpite, os objetos redimensionam gradualmente (*ease-in-out*) com gabarito verde e som positivo (0% a 20%) ou gabarito vermelho e som negativo (> 20%), exibindo a porcentagem de diferença no centro do segundo objeto e fazendo os pontos voarem em arco até o placar em destaque no canto superior direito.
 - **Ficha técnica clicável com carrossel cíclico de fotos:** clique em qualquer objeto no palco para consultar sua ficha histórica e arraste as fotos para os lados em uma galeria deslizante cíclica. Durante a estimativa, altura, fonte e fotos do objeto da direita permanecem ocultas.
@@ -62,7 +63,7 @@ Um jogo gratuito para descobrir a escala real das máquinas que marcaram a hist�
 
 ## Versão atual
 
-2.1.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
+2.2.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
 ## Este projeto foi criado com Urdume
 
