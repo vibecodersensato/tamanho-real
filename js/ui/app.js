@@ -671,6 +671,12 @@ async function abrirRodadaAtual({
     ),
   ]);
 
+  el.silhuetaRef.style.height = "0px";
+  el.silhuetaRef.style.width = "0px";
+  el.silhuetaAlvo.style.height = "0px";
+  el.silhuetaAlvo.style.width = "0px";
+  el.gabaritoReal.style.height = "0px";
+  el.gabaritoReal.style.width = "0px";
   invalidarCachePalco();
 
   if (abrirJaRevelado && rodada.palpiteCm !== null) {
@@ -1536,7 +1542,13 @@ async function inicializar() {
   el.btnTentarNovamente.addEventListener("click", carregarEIniciar);
 
   window.addEventListener("resize", () => {
-    invalidarCachePalco();
+    el.silhuetaRef.style.height = "0px";
+  el.silhuetaRef.style.width = "0px";
+  el.silhuetaAlvo.style.height = "0px";
+  el.silhuetaAlvo.style.width = "0px";
+  el.gabaritoReal.style.height = "0px";
+  el.gabaritoReal.style.width = "0px";
+  invalidarCachePalco();
     const rodada = obterRodadaAtual();
     if (!rodada || estado.tela !== "rodada") return;
     if (!estado.revelado) {
