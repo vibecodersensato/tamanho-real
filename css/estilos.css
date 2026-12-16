@@ -1329,7 +1329,7 @@ input {
   }
 
   .palco-area-desenho {
-    height: 320px;
+    height: clamp(170px, 30vh, 250px);
   }
 
   .revelacao-grade {
@@ -1344,7 +1344,7 @@ input {
   }
 
   .palco-area-desenho {
-    height: 210px;
+    height: clamp(135px, 24vh, 180px);
   }
 
   .etiqueta-objeto {
@@ -2100,5 +2100,164 @@ input {
   .pacote-cartao:hover .pacote-silhueta-slot svg,
   .btn-todos-pacotes:hover {
     transform: none;
+  }
+}
+
+/* Compactação vertical da tela de rodada (placar + objetos + régua + confirmar sem rolagem) */
+#tela-rodada {
+  gap: 10px;
+}
+
+#tela-rodada .cartao-palco {
+  padding: 12px 16px;
+}
+
+#tela-rodada .palco-grade {
+  gap: 12px;
+}
+
+#tela-rodada .etiqueta-objeto {
+  padding: 8px 12px;
+  gap: 2px;
+}
+
+#tela-rodada .etiqueta-nome {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+#tela-rodada .etiqueta-medida {
+  font-size: 15px;
+}
+
+#tela-rodada .bloco-regua {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+#tela-rodada .regua-topo {
+  align-items: center;
+  gap: 6px 12px;
+}
+
+#tela-rodada .regua-topo > div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#tela-rodada .regua-rotulo {
+  font-size: 13px;
+}
+
+#tela-rodada .regua-valor-atual {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+#tela-rodada .fita-janela {
+  height: 70px;
+}
+
+#tela-rodada .regua-dica {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+#tela-rodada #btn-confirmar,
+#tela-rodada #btn-proxima {
+  min-height: 48px;
+}
+
+#tela-rodada .bloco-resultado-rodada {
+  gap: 10px;
+}
+
+#tela-rodada .cartao-metrica {
+  padding: 10px 12px;
+}
+
+#tela-rodada .resultado-dica-ficha {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-height: 820px), (max-width: 639px) {
+  .principal {
+    padding-top: 4px;
+    padding-bottom: 12px;
+  }
+
+  #tela-rodada .regua-dica {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .cabecalho.cabecalho-em-rodada {
+    padding: 8px 12px 6px;
+    row-gap: 6px;
+  }
+
+  .cabecalho.cabecalho-em-rodada .cabecalho-utilitarios {
+    padding-top: 6px;
+    gap: 6px;
+  }
+
+  .cabecalho.cabecalho-em-rodada .cabecalho-utilitarios .btn-icone {
+    min-height: 36px;
+  }
+
+  #tela-rodada {
+    gap: 8px;
+  }
+
+  #tela-rodada .cartao-palco {
+    padding: 10px 10px 8px;
+  }
+
+  #tela-rodada .etiqueta-objeto {
+    padding: 6px 8px;
+  }
+
+  #tela-rodada .etiqueta-papel,
+  #tela-rodada .etiqueta-ano {
+    font-size: 11px;
+  }
+
+  #tela-rodada .etiqueta-nome {
+    font-size: 14px;
+  }
+
+  #tela-rodada .etiqueta-medida {
+    font-size: 14px;
+  }
+
+  #tela-rodada .bloco-regua {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  #tela-rodada .regua-rotulo {
+    display: none;
+  }
+
+  #tela-rodada .fita-janela {
+    height: 68px;
+  }
+
+  #tela-rodada .regua-controles {
+    gap: 6px;
+  }
+
+  #tela-rodada .btn-passo {
+    min-height: 38px;
+  }
+
+  #tela-rodada #btn-confirmar,
+  #tela-rodada #btn-proxima {
+    min-height: 46px;
   }
 }
