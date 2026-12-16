@@ -74,10 +74,12 @@ export async function renderizarDesenho(container, caminhoSvg, descricaoAcessive
 export function obterAlturaMaximaPalcoPx(container) {
   const area = container?.parentElement;
   if (!area) {
-    return 240;
+    return 220;
   }
   const alturaArea = area.clientHeight || 260;
-  return Math.max(120, Math.round(alturaArea * 0.92));
+  // Reserva faixa superior para o botão "Ficha" e folga visual acima dos objetos para crescer/diminuir
+  const alturaUtil = Math.max(120, alturaArea - 44);
+  return Math.max(110, Math.round(alturaUtil * 0.8));
 }
 
 export function obterLarguraMaximaPalcoPx(container) {
