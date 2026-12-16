@@ -89,19 +89,20 @@ describe("sorteio", () => {
       }
     };
 
-    const { ok, colecao } = await carregarColecao({
+    const { ok, colecao, pacotes } = await carregarColecao({
       baseUrl: "./pacotes",
       fetchFn: fetchLocal,
       logger: { warn() {} },
     });
     assert.equal(ok, true);
 
+    const objetosVistosEm50Partidas = new Set();
+
     for (let tentativa = 0; tentativa < 50; tentativa++) {
       const resultado = sortearPartida(colecao);
       assert.equal(resultado.ok, true, `Falhou na tentativa ${tentativa}: ${resultado.erro}`);
       assert.equal(resultado.rodadas.length, 10);
 
-      const usoAlvo = new Map();
       const usoTotal = new Map();
 
       for (const rodada of resultado.rodadas) {
@@ -110,17 +111,37 @@ describe("sorteio", () => {
           true,
           `Par fora da razão 10x: ${rodada.referencia.id} vs ${rodada.alvo.id}`,
         );
-        usoAlvo.set(rodada.alvo.id, (usoAlvo.get(rodada.alvo.id) ?? 0) + 1);
         usoTotal.set(rodada.referencia.id, (usoTotal.get(rodada.referencia.id) ?? 0) + 1);
         usoTotal.set(rodada.alvo.id, (usoTotal.get(rodada.alvo.id) ?? 0) + 1);
+        objetosVistosEm50Partidas.add(rodada.referencia.id);
+        objetosVistosEm50Partidas.add(rodada.alvo.id);
       }
 
-      for (const [id, qtd] of usoAlvo.entries()) {
-        assert.ok(qtd <= MAX_USO_COMO_ALVO, `Objeto ${id} repetido como alvo ${qtd}x`);
-      }
+      // Com 71 objetos disponíveis (>= 20), nenhum objeto pode se repetir na mesma partida
+      assert.equal(
+        usoTotal.size,
+        20,
+        `Esperava 20 objetos únicos na partida ${tentativa}, encontrou ${usoTotal.size}`,
+      );
       for (const [id, qtd] of usoTotal.entries()) {
-        assert.ok(qtd <= MAX_USO_TOTAL, `Objeto ${id} repetido no total ${qtd}x`);
+        assert.equal(qtd, 1, `Objeto ${id} repetido ${qtd}x na mesma partida`);
       }
+    }
+
+    // Sem viés pelos extremos: ao longo de 50 partidas, quase toda a coleção deve aparecer
+    assert.ok(
+      objetosVistosEm50Partidas.size >= 60,
+      `Sorteio pouco variado: apenas ${objetosVistosEm50Partidas.size}/71 objetos apareceram em 50 partidas`,
+    );
+
+    // Cada pacote individual (13 a 18 objetos) também sorteia 10 rodadas válidas
+    for (const pacote of pacotes) {
+      const itensPacote = colecao.filter((o) => o.pacoteId === pacote.id);
+      const res = sortearPartida(itensPacote);
+      assert.equal(res.ok, true, `Pacote individual ${pacote.id} falhou no sorteio: ${res.erro}`);
+      assert.equal(res.rodadas.length, 10);
+      const alvosUnicos = new Set(res.rodadas.map((r) => r.alvo.id));
+      assert.equal(alvosUnicos.size, 10);
     }
   });
 });

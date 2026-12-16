@@ -27,6 +27,116 @@ export function parDentroDaRazao(objetoA, objetoB, razaoMaxima = RAZAO_MAXIMA_PA
   return maior / menor <= razaoMaxima;
 }
 
+function ordenarSemRepeticaoConsecutiva(pares, randomFn) {
+  const embaralhados = embaralhar(pares, randomFn);
+  if (embaralhados.length <= 2) return embaralhados;
+
+  const resultado = [];
+  const restantes = [...embaralhados];
+
+  while (restantes.length > 0) {
+    const anterior = resultado[resultado.length - 1];
+    const idsAnteriores = anterior
+      ? new Set([anterior.referencia.id, anterior.alvo.id])
+      : null;
+
+    const idxSemConflito = idsAnteriores
+      ? restantes.findIndex(
+          (p) => !idsAnteriores.has(p.referencia.id) && !idsAnteriores.has(p.alvo.id),
+        )
+      : 0;
+
+    const escolhidoIdx = idxSemConflito >= 0 ? idxSemConflito : 0;
+    resultado.push(restantes.splice(escolhidoIdx, 1)[0]);
+  }
+
+  return resultado;
+}
+
+function tentarMontarPartida({
+  itens,
+  vizinhosPorId,
+  totalRodadas,
+  maxUsoTotal,
+  randomFn,
+  limiteTentativas = 8000,
+}) {
+  // Embaralhamento uniforme: todos os objetos (pequenos, médios e gigantes, de qualquer pacote/era)
+  // têm a mesma chance de serem sorteados, sem viés pelos extremos.
+  const candidatosAlvo = embaralhar(itens, randomFn);
+
+  const escolhidos = [];
+  const usoTotal = new Map();
+  const usoAlvo = new Set();
+  const paresUsados = new Set();
+  let tentativas = 0;
+
+  function chavePar(idA, idB) {
+    return idA < idB ? `${idA}::${idB}` : `${idB}::${idA}`;
+  }
+
+  function buscar(indiceAlvoInicio) {
+    if (escolhidos.length === totalRodadas) {
+      return true;
+    }
+    if (tentativas >= limiteTentativas) {
+      return false;
+    }
+
+    for (let i = indiceAlvoInicio; i < candidatosAlvo.length; i++) {
+      const alvo = candidatosAlvo[i];
+      if (usoAlvo.has(alvo.id)) continue;
+      if ((usoTotal.get(alvo.id) ?? 0) >= maxUsoTotal) continue;
+
+      const vizinhos = vizinhosPorId.get(alvo.id) ?? [];
+      if (vizinhos.length === 0) continue;
+
+      // Embaralha todos os vizinhos válidos (mesmo pacote ou pacotes/eras distantes dentro de <= 10x),
+      // priorizando sempre objetos ainda não usados na partida e evitando alturas idênticas quando possível.
+      const refsEmbaralhadas = embaralhar(vizinhos, randomFn).sort((a, b) => {
+        const usoA = usoTotal.get(a.id) ?? 0;
+        const usoB = usoTotal.get(b.id) ?? 0;
+        if (usoA !== usoB) return usoA - usoB;
+
+        const igualA = Math.abs(a.alturaCm - alvo.alturaCm) < 0.05 ? 1 : 0;
+        const igualB = Math.abs(b.alturaCm - alvo.alturaCm) < 0.05 ? 1 : 0;
+        return igualA - igualB;
+      });
+
+      for (const ref of refsEmbaralhadas) {
+        if ((usoTotal.get(ref.id) ?? 0) >= maxUsoTotal) continue;
+        const chave = chavePar(ref.id, alvo.id);
+        if (paresUsados.has(chave)) continue;
+
+        tentativas++;
+        usoAlvo.add(alvo.id);
+        usoTotal.set(alvo.id, (usoTotal.get(alvo.id) ?? 0) + 1);
+        usoTotal.set(ref.id, (usoTotal.get(ref.id) ?? 0) + 1);
+        paresUsados.add(chave);
+        escolhidos.push({ referencia: ref, alvo });
+
+        if (buscar(i + 1)) {
+          return true;
+        }
+
+        escolhidos.pop();
+        paresUsados.delete(chave);
+        usoTotal.set(ref.id, usoTotal.get(ref.id) - 1);
+        usoTotal.set(alvo.id, usoTotal.get(alvo.id) - 1);
+        usoAlvo.delete(alvo.id);
+
+        if (tentativas >= limiteTentativas) {
+          return false;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  return buscar(0) ? escolhidos : null;
+}
+
 export function sortearPartida(colecao, opcoes = {}) {
   const {
     totalRodadas = TOTAL_RODADAS,
@@ -55,69 +165,33 @@ export function sortearPartida(colecao, opcoes = {}) {
     vizinhosPorId.set(obj.id, compativeis);
   }
 
-  // Candidatos a alvo ordenados do mais restrito para o menos restrito (com empate embaralhado)
-  const alvosEmbaralhados = embaralhar(itens, randomFn).sort(
-    (a, b) => vizinhosPorId.get(a.id).length - vizinhosPorId.get(b.id).length,
-  );
-
-  const escolhidos = [];
-  const usoTotal = new Map();
-  const usoAlvo = new Set();
-  const paresUsados = new Set();
-  let tentativas = 0;
-  const LIMITE_TENTATIVAS = 8000;
-
-  function chavePar(idA, idB) {
-    return idA < idB ? `${idA}::${idB}` : `${idB}::${idA}`;
+  // 1ª tentativa (prioridade): ZERO repetição na partida (20 objetos 100% distintos)
+  let escolhidos = null;
+  if (itens.length >= totalRodadas * 2) {
+    escolhidos = tentarMontarPartida({
+      itens,
+      vizinhosPorId,
+      totalRodadas,
+      maxUsoTotal: 1,
+      randomFn,
+      limiteTentativas: 6000,
+    });
   }
 
-  function buscar(indiceAlvoInicio) {
-    if (escolhidos.length === totalRodadas) {
-      return true;
-    }
-    if (tentativas >= LIMITE_TENTATIVAS) {
-      return false;
-    }
-
-    for (let i = indiceAlvoInicio; i < alvosEmbaralhados.length; i++) {
-      const alvo = alvosEmbaralhados[i];
-      if (usoAlvo.has(alvo.id)) continue;
-      if ((usoTotal.get(alvo.id) ?? 0) >= MAX_USO_TOTAL) continue;
-
-      const refsValidas = embaralhar(vizinhosPorId.get(alvo.id), randomFn);
-      for (const ref of refsValidas) {
-        if ((usoTotal.get(ref.id) ?? 0) >= MAX_USO_TOTAL) continue;
-        const chave = chavePar(ref.id, alvo.id);
-        if (paresUsados.has(chave)) continue;
-
-        tentativas++;
-        usoAlvo.add(alvo.id);
-        usoTotal.set(alvo.id, (usoTotal.get(alvo.id) ?? 0) + 1);
-        usoTotal.set(ref.id, (usoTotal.get(ref.id) ?? 0) + 1);
-        paresUsados.add(chave);
-        escolhidos.push({ referencia: ref, alvo });
-
-        if (buscar(i + 1)) {
-          return true;
-        }
-
-        escolhidos.pop();
-        paresUsados.delete(chave);
-        usoTotal.set(ref.id, usoTotal.get(ref.id) - 1);
-        usoTotal.set(alvo.id, usoTotal.get(alvo.id) - 1);
-        usoAlvo.delete(alvo.id);
-
-        if (tentativas >= LIMITE_TENTATIVAS) {
-          return false;
-        }
-      }
-    }
-
-    return false;
+  // 2ª tentativa (fallback automático para pacotes únicos com menos de 20 objetos):
+  // prioriza objetos inéditos, máximo 1x como alvo e 2x no total.
+  if (!escolhidos) {
+    escolhidos = tentarMontarPartida({
+      itens,
+      vizinhosPorId,
+      totalRodadas,
+      maxUsoTotal: MAX_USO_TOTAL,
+      randomFn,
+      limiteTentativas: 8000,
+    });
   }
 
-  const encontrou = buscar(0);
-  if (!encontrou) {
+  if (!escolhidos) {
     return {
       ok: false,
       rodadas: [],
@@ -125,7 +199,7 @@ export function sortearPartida(colecao, opcoes = {}) {
     };
   }
 
-  const ordemFinal = embaralhar(escolhidos, randomFn).map((par, idx) => ({
+  const ordemFinal = ordenarSemRepeticaoConsecutiva(escolhidos, randomFn).map((par, idx) => ({
     numero: idx + 1,
     referencia: par.referencia,
     alvo: par.alvo,
