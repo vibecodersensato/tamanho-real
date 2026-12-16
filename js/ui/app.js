@@ -45,6 +45,7 @@ import {
 import { sortearPartida } from "../jogo/sorteio.js";
 import {
   definirSomAtivo,
+  desbloquearAudioNoGesto,
   LIMITE_SOM_POSITIVO_PCT,
   tocarAnimacaoRevelacao,
   tocarCliqueRegua,
@@ -1156,6 +1157,13 @@ async function inicializar() {
   el.btnAumentar.innerHTML = obterIconeSvg("mais");
   aplicarTema(lerTemaPreferido(), { persistir: false });
   aplicarSom(somEstaAtivo(), { persistir: false });
+
+  const aoPrimeiroGestoAudio = () => {
+    desbloquearAudioNoGesto();
+  };
+  window.addEventListener("pointerdown", aoPrimeiroGestoAudio, { passive: true });
+  window.addEventListener("touchstart", aoPrimeiroGestoAudio, { passive: true });
+  window.addEventListener("keydown", aoPrimeiroGestoAudio, { passive: true });
 
   mediaTemaSistema?.addEventListener?.("change", () => {
     if (estado.temaPreferido === "auto") {

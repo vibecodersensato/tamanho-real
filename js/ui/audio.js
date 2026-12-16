@@ -1,11 +1,71 @@
 let contextoAudio = null;
 let somAtivo = true;
 let ultimoCliqueMs = 0;
+let audioDesbloqueado = false;
+let elementoDesbloqueio = null;
+
+// WAV silencioso mínimo (1 amostra PCM) para ativar o canal de mídia no iOS Safari
+const SILENT_WAV_DATA_URI =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+function configurarSessaoAudio(tipo) {
+  if (typeof navigator !== "undefined" && navigator.audioSession) {
+    try {
+      if (navigator.audioSession.type !== tipo) {
+        navigator.audioSession.type = tipo;
+      }
+    } catch {
+      // Ignora se o navegador restringir a alteração da sessão de áudio
+    }
+  }
+}
+
+export function desbloquearAudioNoGesto() {
+  if (!somAtivo || typeof window === "undefined") {
+    return;
+  }
+
+  configurarSessaoAudio("playback");
+
+  const ctx = obterContextoAudio();
+  if (ctx && ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
+
+  if (audioDesbloqueado || typeof Audio === "undefined") {
+    return;
+  }
+
+  try {
+    if (!elementoDesbloqueio) {
+      elementoDesbloqueio = new Audio(SILENT_WAV_DATA_URI);
+      elementoDesbloqueio.setAttribute("playsinline", "");
+      elementoDesbloqueio.playsInline = true;
+      elementoDesbloqueio.preload = "auto";
+      elementoDesbloqueio.volume = 0.01;
+    }
+    const promessa = elementoDesbloqueio.play();
+    if (promessa && typeof promessa.then === "function") {
+      promessa
+        .then(() => {
+          audioDesbloqueado = true;
+        })
+        .catch(() => {
+          // Tenta novamente no próximo gesto do usuário
+        });
+    } else {
+      audioDesbloqueado = true;
+    }
+  } catch {
+    // Degrada silenciosamente se o ambiente não suportar HTMLAudioElement
+  }
+}
 
 function obterContextoAudio() {
   if (typeof window === "undefined") {
     return null;
   }
+  configurarSessaoAudio("playback");
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) {
     return null;
@@ -25,6 +85,7 @@ function obterContextoAudio() {
 
 export function definirSomAtivo(ativo) {
   somAtivo = Boolean(ativo);
+  configurarSessaoAudio(somAtivo ? "playback" : "ambient");
 }
 
 export function obterSomAtivo() {
