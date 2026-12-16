@@ -180,6 +180,7 @@ describe("carregador-colecao", () => {
       fetchFn: fetchLocal,
       logger,
       verificarImagens: true,
+      usarCatalogo: false,
       aoProgresso: (evento) => eventosProgresso.push(evento),
     });
 
@@ -235,6 +236,39 @@ describe("carregador-colecao", () => {
       }
     }
     assert.ok(paresValidos >= 10, `Pares válidos insuficientes: ${paresValidos}`);
+  });
+
+  it("carrega todos os 5 pacotes e 71 objetos em uma única requisição HTTP via catalogo.json", async () => {
+    let totalRequisicoes = 0;
+    const fetchLocal = async (url) => {
+      totalRequisicoes += 1;
+      const caminho = join(DIR_APP, url.replace(/^\.\//, ""));
+      try {
+        const buf = await readFile(caminho);
+        return {
+          ok: true,
+          status: 200,
+          text: async () => buf.toString("utf8"),
+          json: async () => JSON.parse(buf.toString("utf8")),
+        };
+      } catch {
+        return { ok: false, status: 404, text: async () => "", json: async () => null };
+      }
+    };
+
+    const logger = criarLoggerEspiao();
+    const resultado = await carregarColecao({
+      baseUrl: "./pacotes",
+      fetchFn: fetchLocal,
+      logger,
+      verificarImagens: false,
+    });
+
+    assert.equal(resultado.ok, true, `Erro inesperado: ${resultado.erro}`);
+    assert.equal(totalRequisicoes, 1, `Esperava 1 requisição HTTP via catalogo.json, mas fez ${totalRequisicoes}`);
+    assert.equal(resultado.colecao.length, 71);
+    assert.equal(resultado.pacotes.length, 5);
+    assert.equal(resultado.svgsEmMemoria.size, 71);
   });
 
   it("filtra a coleção pelos pacotes selecionados e obriga escolher pelo menos um pacote", () => {

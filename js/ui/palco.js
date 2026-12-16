@@ -13,6 +13,17 @@ export function invalidarCachePalco() {
   cacheMetricasRodada = null;
 }
 
+export function hidratarCacheSvgs(mapaSvgs) {
+  if (!mapaSvgs || typeof mapaSvgs.entries !== "function") {
+    return;
+  }
+  for (const [caminhoSvg, texto] of mapaSvgs.entries()) {
+    if (typeof texto === "string" && svgConteudoSeguro(texto)) {
+      cacheSvg.set(caminhoSvg, texto);
+    }
+  }
+}
+
 async function obterTextoSvg(caminhoSvg) {
   if (cacheSvg.has(caminhoSvg)) {
     return cacheSvg.get(caminhoSvg);

@@ -58,6 +58,7 @@ import {
   aplicarEscalaRodada,
   cancelarAnimacaoRevelacao,
   capturarDimensoesElemento,
+  hidratarCacheSvgs,
   invalidarCachePalco,
   renderizarDesenho,
 } from "./palco.js";
@@ -1590,6 +1591,7 @@ async function carregarEIniciar() {
   estado.colecao = resultado.colecao;
   estado.pacotes = resultado.pacotes || [];
   estado.pacotesSelecionados = estado.pacotes.map((p) => p.id);
+  hidratarCacheSvgs(resultado.svgsEmMemoria);
 
   const partidaSalva = restaurarPartidaEmAndamento(estado.colecao);
   if (partidaSalva) {
